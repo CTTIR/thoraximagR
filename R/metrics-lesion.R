@@ -112,7 +112,7 @@ lesion_volumes <- function(mask, labels = thx_labels("thoraximagR"),
 #' Label Connected Components
 #'
 #' Finds the separate objects (connected components) of a binary 3D mask,
-#' e.g. to count lesions or microbleeds.
+#' e.g. to count fracture sites or separate air collections.
 #'
 #' @param x Logical or numeric array (non-zero = foreground), 2D or 3D.
 #' @param connectivity Integer. Voxels touching by a face (6), a face or an

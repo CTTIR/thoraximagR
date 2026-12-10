@@ -18,7 +18,7 @@ for the components, numbered by their first voxel in array order.
 }
 \description{
 Finds the separate objects (connected components) of a binary 3D mask,
-e.g. to count lesions or microbleeds.
+e.g. to count fracture sites or separate air collections.
 }
 \examples{
 x <- array(FALSE, c(5, 5, 1))
