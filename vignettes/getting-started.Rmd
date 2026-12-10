@@ -1,0 +1,158 @@
+---
+title: "Getting started: measuring thoracic injuries on CT"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started: measuring thoracic injuries on CT}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+```{r setup, message = FALSE}
+library(thoraximagR)
+library(ggplot2)
+```
+
+This vignette walks through one synthetic chest CT with several injuries
+and turns it into the numbers a thoracic trauma study reports. Everything
+runs in R; no external tool and no patient data is needed.
+
+## The phantom
+
+`thx_example("chest_trauma")` is a CT drawn from geometric shapes with a
+right anterior pneumothorax, a left haemothorax, a contusion of the left
+lower lobe with a laceration, fractures of left ribs 5 to 7,
+pneumomediastinum and subcutaneous emphysema. Each injury is labelled in a
+mask (see `thx_labels()`), and a lung mask holds the right (1) and left (2)
+lung.
+
+```{r slices, fig.height = 4}
+ct <- thx_example("chest_trauma")
+mask <- thx_example("chest_trauma", "mask")
+lungs <- thx_example("chest_trauma", "lungs")
+
+if (requireNamespace("patchwork", quietly = TRUE)) {
+  patchwork::wrap_plots(
+    plot_slice(ct, slice = 18, window = "lung"),
+    plot_slice(ct, mask, slice = 18, window = "lung"),
+    ncol = 2
+  )
+} else {
+  plot_slice(ct, mask, slice = 18, window = "lung")
+}
+```
+
+The same slice in the mediastinal window shows the haemothorax as fluid
+and the contusion as a dense area within the lung:
+
+```{r mediastinum, fig.height = 4}
+plot_slice(ct, slice = 18, window = "mediastinum")
+```
+
+## Injury volumes
+
+`lesion_volumes()` counts the voxels of each label and converts them to
+millilitres with the voxel size of the image:
+
+```{r volumes}
+vols <- lesion_volumes(mask)
+vols
+plot_lesion_volumes(vols)
+```
+
+The phantom's ground truth is in `thx_example_truth()`, so the measurement
+can be checked:
+
+```{r truth}
+truth <- thx_example_truth("volumes")
+truth[truth$phantom == "chest_trauma", ]
+```
+
+## Lung aeration and contusion
+
+Quantitative lung CT splits the lung by attenuation into hyperinflated,
+normally aerated, poorly aerated and non-aerated compartments:
+
+```{r aeration}
+aer <- lung_aeration(ct, lungs, by_label = TRUE)
+aer$side <- c("1" = "right lung", "2" = "left lung")[as.character(aer$label)]
+ggplot(aer, aes(side, percent, fill = compartment)) +
+  geom_col() +
+  labs(x = NULL, y = "Share of lung volume (%)", fill = NULL) +
+  theme_thx()
+```
+
+The left lung's poorly aerated share is the contusion. Contusion volume in
+percent of total lung volume is the measure behind the CT grades of Wagner
+et al. (1988) and the severity threshold of Miller et al. (2001). With a
+contusion mask:
+
+```{r contusion-mask}
+contusion_percent(ct, lungs, mask, method = "mask", label = 3)
+```
+
+Without a mask, attenuation gives a crude surrogate. The HU range is a
+choice that must be reported, because it also counts atelectasis and
+aspiration:
+
+```{r contusion-hu}
+contusion_percent(ct, lungs, method = "hu", hu_range = c(-500, 100))
+```
+
+## Rib fractures
+
+Rib fractures are recorded as one row per fracture site, by a reader or
+from fracture masks. The phantom's table:
+
+```{r ribs}
+fx <- thx_example_truth("fractures")
+fx
+rib_summary(fx)
+flail_segment(fx)
+ribscore(fx)
+```
+
+Three adjacent ribs broken in two places make a flail segment, so three
+criteria of the RibScore are met: six or more fractures, flail chest and
+three or more displaced fractures.
+
+## Pleural space
+
+Bedside formulas can be compared with the volume measured from the mask.
+The Mergo formula for pleural fluid on CT uses the greatest depth and length
+of the collection:
+
+```{r pleura}
+htx_ml <- vols$volume_ml[vols$name == "HTX"]
+c(mask = htx_ml, mergo = htx_volume_mergo(depth_cm = 5, length_cm = 21))
+ptx_size_bts(rim_cm = 2.5)
+```
+
+## Respiratory failure and blast lung injury
+
+Oxygenation indices feed the ARDS definitions and the blast lung injury
+classification of Pizov et al. (1999):
+
+```{r ards}
+pf <- pf_ratio(pao2 = c(95, 70, 55), fio2 = c(0.4, 0.5, 0.8))
+pf
+ards_berlin(pf)
+ards_global(pf = pf)
+blast_lung_severity(pf, infiltrates = c("localised", "diffuse", "bilateral_diffuse"))
+```
+
+## Injury severity
+
+The Injury Severity Score takes the highest AIS severity per body region;
+the New Injury Severity Score the three most severe injuries anywhere:
+
+```{r iss}
+pts <- data.frame(head_neck = 0, face = 0, chest = 4, abdomen = 2,
+                  extremities = 3, external = 1)
+iss(pts)
+niss(data.frame(a1 = 4, a2 = 3, a3 = 3, a4 = 2))
+```

@@ -1,0 +1,6 @@
+thoraximagR contains no third-party data.
+
+The example phantoms in inst/extdata/phantom/ are drawn from geometric
+shapes by data-raw/make_chest_phantom.R and are covered by the package's
+MIT licence. The synthetic DICOM files in inst/extdata/dicom/ were written
+by data-raw/make_example_dicom.py and contain no data of a real person.

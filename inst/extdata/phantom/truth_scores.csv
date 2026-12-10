@@ -1,0 +1,7 @@
+phantom,measure,value
+chest_trauma,contusion_percent,22.81
+chest_trauma,contusion_grade_wagner,II
+chest_trauma,contusion_severe_miller,TRUE
+chest_trauma,n_rib_fractures,6
+chest_trauma,flail,TRUE
+chest_trauma,ribscore,3

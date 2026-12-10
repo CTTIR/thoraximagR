@@ -1,0 +1,19 @@
+phantom,structure,volume_ml
+chest_normal,PTX,0
+chest_normal,HTX,0
+chest_normal,contusion,0
+chest_normal,laceration,0
+chest_normal,rib fracture,0
+chest_normal,PM,0
+chest_normal,SCE,0
+chest_normal,right lung,2003.778
+chest_normal,left lung,1642.086
+chest_trauma,PTX,464.292
+chest_trauma,HTX,525.42
+chest_trauma,contusion,690.39
+chest_trauma,laceration,4.212
+chest_trauma,rib fracture,14.256
+chest_trauma,PM,2.808
+chest_trauma,SCE,46.332
+chest_trauma,right lung,1539.4859999999999
+chest_trauma,left lung,1487.7

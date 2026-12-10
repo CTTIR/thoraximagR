@@ -1,0 +1,71 @@
+url: https://cttir.github.io/thoraximagR/
+
+template:
+  package: themakR
+
+development:
+  mode: auto
+
+reference:
+  - title: Images
+    contents:
+      - read_image
+      - as_thx_image
+      - reorient_ras
+      - write_image
+      - voxel_to_world
+  - title: Lung CT
+    contents:
+      - lung_aeration
+      - contusion_percent
+  - title: Injury volumes
+    contents:
+      - thx_labels
+      - lesion_volumes
+      - label_components
+      - clean_lesion_mask
+      - segmentation_agreement
+  - title: Rib fractures
+    contents:
+      - rib_summary
+  - title: Scores and formulas
+    contents:
+      - contusion_grade_wagner
+      - iss
+      - ptx_light_index
+      - pf_ratio
+      - ards_berlin
+      - blast_lung_severity
+  - title: DICOM
+    contents:
+      - starts_with("read_dicom")
+      - dicom_value
+      - extract_dicom_metadata
+      - anonymize_dicom
+      - convert_batch
+      - convert_dcm2niix
+  - title: Quality control
+    contents:
+      - create_qc_log
+      - update_qc_log
+      - validate_qc_log
+      - integrity_summary
+  - title: Plots
+    contents:
+      - plot_slice
+      - plot_lesion_volumes
+      - pal_lesion
+      - theme_thx
+  - title: Teaching and data
+    contents:
+      - thx_example
+      - thx_datasets
+      - download_dataset
+      - thx_cache_dir
+  - title: Tools
+    contents:
+      - check_tools
+      - thx_python
+  - title: Package
+    contents:
+      - thoraximagR-package
