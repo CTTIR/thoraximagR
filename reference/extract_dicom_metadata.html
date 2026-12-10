@@ -8,11 +8,11 @@ Modality, SeriesDescription, MagneticFieldStrength, etc.) from the first
 DICOM file per session. By default this is done in R with
 read_dicom_header(); engine = &quot;pydicom&quot; uses the bundled Python
 script and 'pydicom' instead, with the same result."><meta property="og:image" content="https://cttir.github.io/thoraximagR/logo.svg"><meta name="theme-color" content="#1565c0"><!-- Package browser icons -->
-<link rel="icon" type="image/x-icon" href="../favicon.ico?v=15826515119c">
-<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=15826515119c">
-<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=15826515119c">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=15826515119c">
-<link rel="manifest" href="../site.webmanifest?v=15826515119c">
+<link rel="icon" type="image/x-icon" href="../favicon.ico?v=3003119aa5cc">
+<link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=3003119aa5cc">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=3003119aa5cc">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=3003119aa5cc">
+<link rel="manifest" href="../site.webmanifest?v=3003119aa5cc">
 <!-- /Package browser icons -->
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -124,7 +124,7 @@ which may hold an identifying hospital number, is not exported.
 <span class="r-in"><span><span class="va">dicom_root</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"dicom"</span>, package <span class="op">=</span> <span class="st">"thoraximagR"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">csv</span> <span class="op">&lt;-</span> <span class="fu">extract_dicom_metadata</span><span class="op">(</span><span class="va">dicom_root</span>,</span></span>
 <span class="r-in"><span>                              <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"dicom_metadata.csv"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> DICOM metadata saved: <span style="color: #0000BB;">/tmp/Rtmp2Mr3JL/dicom_metadata.csv</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> DICOM metadata saved: <span style="color: #0000BB;">/tmp/RtmpZs3bFb/dicom_metadata.csv</span></span>
 <span class="r-in"><span><span class="va">meta</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">csv</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">meta</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pat_id"</span>, <span class="st">"session"</span>, <span class="st">"study_date"</span>, <span class="st">"modality"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   pat_id session study_date modality</span>
