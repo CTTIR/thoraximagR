@@ -28,13 +28,19 @@ reference:
   - title: Rib fractures
     contents:
       - rib_summary
+      - cwis_displacement
   - title: Scores and formulas
     contents:
       - contusion_grade_wagner
+      - chest_trauma_score
       - iss
+      - rts
       - ptx_light_index
+      - ptx_size_collins
       - pf_ratio
       - ards_berlin
+      - murray_lis
+      - sofa_respiratory
       - blast_lung_severity
   - title: DICOM
     contents:

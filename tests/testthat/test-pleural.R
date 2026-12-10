@@ -6,3 +6,8 @@ test_that("pleural formulas", {
   expect_error(ptx_light_index(11, 10), class = "thoraximagR_error_input")
   expect_error(htx_volume_mergo(-1, 2), class = "thoraximagR_error_input")
 })
+
+test_that("Collins formula", {
+  expect_equal(ptx_size_collins(3, 2, 1), 4.2 + 4.7 * 6)
+  expect_error(ptx_size_collins(-1, 2, 1), class = "thoraximagR_error_input")
+})

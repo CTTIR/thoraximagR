@@ -33,3 +33,9 @@ test_that("contusion grades use the published cut-offs", {
   expect_equal(contusion_severe_miller(c(19.9, 20)), c(FALSE, TRUE))
   expect_error(contusion_grade_wagner(120), class = "thoraximagR_error_input")
 })
+
+test_that("CWIS displacement categories", {
+  expect_equal(as.character(cwis_displacement(c(100, 90, 89, 1, 0, NA))),
+               c("undisplaced", "undisplaced", "offset", "offset", "displaced", NA))
+  expect_error(cwis_displacement(120), class = "thoraximagR_error_input")
+})

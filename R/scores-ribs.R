@@ -197,3 +197,27 @@ check_percent <- function(x, call = rlang::caller_env()) {
                    class = "thoraximagR_error_input", call = call)
   }
 }
+
+#' Rib Fracture Displacement by the CWIS Taxonomy
+#'
+#' Displacement category of a rib fracture in the taxonomy of the Chest
+#' Wall Injury Society (Edwards et al. 2020), from the share of cortical
+#' contact between the fragments: undisplaced with at least 90 % contact,
+#' displaced with no contact, offset in between.
+#'
+#' @param contact_percent Numeric. Cortical contact in percent (0-100).
+#' @return Ordered factor: `"undisplaced"`, `"offset"`, `"displaced"`.
+#' @references Edwards JG, Clarke P, Pieracci FM, et al. (2020). Taxonomy
+#'   of multiple rib fractures: results of the Chest Wall Injury Society
+#'   international consensus survey. *Journal of Trauma and Acute Care
+#'   Surgery* 88(2):e40-e45. \doi{10.1097/TA.0000000000002282}
+#' @export
+#' @examples
+#' cwis_displacement(c(100, 90, 50, 0))
+cwis_displacement <- function(contact_percent) {
+  check_metric_inputs(contact_percent = contact_percent)
+  check_percent(contact_percent)
+  out <- ifelse(contact_percent >= 90, "undisplaced",
+                ifelse(contact_percent > 0, "offset", "displaced"))
+  factor(out, levels = c("undisplaced", "offset", "displaced"), ordered = TRUE)
+}

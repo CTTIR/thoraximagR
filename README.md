@@ -13,9 +13,11 @@ turns chest CT masks into the measures that thoracic trauma studies report
 (pulmonary contusion in percent of lung volume, lung aeration compartments,
 pneumothorax and haemothorax volume, rib fracture patterns with flail
 segments), and implements the published scores and formulas exactly and
-vectorised: RibScore, CT contusion grades, pneumothorax size rules, the
-haemothorax volume formula, the Berlin and global ARDS definitions, the
-blast lung injury classification, ISS and NISS. Two synthetic chest CT
+vectorised: RibScore, the Chest Trauma Score, CT contusion grades,
+pneumothorax size rules and the Collins formula, the haemothorax volume
+formula, the Berlin and global ARDS definitions, the Murray lung injury
+score, SOFA and SOFA-2 respiratory points, the blast lung injury
+classification, ISS, NISS, RTS and TRISS. Two synthetic chest CT
 phantoms with known injuries let every example run without external tools
 or patient data.
 
@@ -58,10 +60,10 @@ blast_lung_severity(pf = 150, infiltrates = "diffuse")
 | **Images** | `read_image()`, `write_image()`, `voxel_to_world()`, `reorient_ras()` | NIfTI input and output with world coordinates |
 | **Lung CT** | `lung_aeration()`, `contusion_percent()` | Aeration compartments, gas and tissue; contusion volume by mask or attenuation |
 | **Injury volumes** | `thx_labels()`, `lesion_volumes()`, `clean_lesion_mask()`, `segmentation_agreement()` | Volumes of pneumothorax, haemothorax, contusion and more; agreement between masks |
-| **Rib fractures** | `rib_summary()`, `flail_segment()`, `ribscore()` | Fracture pattern per patient, radiographic flail segment, RibScore |
-| **Scores** | `contusion_grade_wagner()`, `contusion_severe_miller()`, `iss()`, `niss()` | Published grades and injury severity scores |
-| **Pleura** | `ptx_light_index()`, `ptx_size_bts()`, `ptx_size_accp()`, `htx_volume_mergo()` | Bedside size rules and volume formulas |
-| **Respiratory failure** | `pf_ratio()`, `sf_ratio()`, `ards_berlin()`, `ards_global()`, `blast_lung_severity()` | Oxygenation indices, ARDS definitions, blast lung injury grade |
+| **Rib fractures** | `rib_summary()`, `flail_segment()`, `ribscore()`, `cwis_displacement()` | Fracture pattern per patient, radiographic flail segment, RibScore, CWIS displacement |
+| **Scores** | `chest_trauma_score()`, `contusion_grade_wagner()`, `contusion_severe_miller()`, `iss()`, `niss()`, `rts()`, `triss()` | Chest Trauma Score, contusion grades, injury severity, Revised Trauma Score and TRISS survival probability |
+| **Pleura** | `ptx_light_index()`, `ptx_size_collins()`, `ptx_size_bts()`, `ptx_size_accp()`, `htx_volume_mergo()` | Bedside size rules and volume formulas |
+| **Respiratory failure** | `pf_ratio()`, `sf_ratio()`, `ards_berlin()`, `ards_global()`, `murray_lis()`, `sofa_respiratory()`, `blast_lung_severity()` | Oxygenation indices, ARDS definitions, Murray score, SOFA and SOFA-2 respiratory points, blast lung injury grade |
 | **DICOM** | `read_dicom_header()`, `extract_dicom_metadata()`, `anonymize_dicom()`, `convert_batch()` | Header reading, metadata and anonymisation in R; conversion |
 | **Plots** | `plot_slice()`, `plot_lesion_volumes()`, `theme_thx()` | Slices with masks in lung, mediastinal or bone window |
 | **Teaching and data** | `thx_example()`, `thx_example_truth()`, `thx_datasets()`, `download_dataset()` | Phantoms with ground truth, catalogue of open chest datasets |
