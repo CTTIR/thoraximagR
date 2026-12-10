@@ -1,8 +1,8 @@
 # The thoraximagR logo: a CTTIR v5 hex drawn entirely in R with the shared CTTIR
 # renderer in R/ (primitives, palette, tokens). Family `clinical` (Okabe-Ito
 # #D55E00), shared with scimagR and pressR; the silhouette tells them apart.
-# Motif: an axial chest CT with a crescent pneumothorax over one lung and a
-# broken rib.
+# Motif: the bony thorax from the front, with a flail segment of three
+# broken ribs.
 #
 #   Rscript tools/branding/render.R /path/to/review   # review copy
 #   Rscript tools/branding/render.R --apply           # update man/figures
@@ -40,34 +40,66 @@ cttir_name <- function(name, y = .049, max_width = .90, size = 34, colour = "#21
 thoraximagR_motif <- function(s, small = FALSE) {
   g <- cttir_primitives(s, small)
   a <- s$mid; p <- s$paper; l <- s$light; d <- s$deep
-  t <- seq(0, 2 * pi, length.out = 160)
-  ell <- function(x0, y0, rx, ry, fill, shadow = FALSE) {
-    g$P(x0 + rx * cos(t), y0 + ry * sin(t), fill, shadow = shadow)
+  # The bony thorax seen from the front on a torso silhouette: rib arcs that
+  # leave the spine, swing outwards and come down and forwards to the
+  # sternum or the costal margin; sternum and clavicles in front. Three
+  # ribs on the left are drawn in the accent colour, each broken in its
+  # lateral part (a flail segment).
+  cx <- .50
+  bez <- function(p0, p1, p2, p3, m = 60) {
+    t <- seq(0, 1, length.out = m)
+    b <- outer((1 - t)^3, p0) + outer(3 * (1 - t)^2 * t, p1) +
+      outer(3 * (1 - t) * t^2, p2) + outer(t^3, p3)
+    list(x = b[, 1], y = b[, 2], t = t)
   }
-  # An axial chest CT: chest wall, two lungs, heart and spine, a crescent
-  # pneumothorax over the anterior right lung and a broken rib.
-  cx <- .50; cy <- .50
-  rl <- c(cx - .19, cy); ll <- c(cx + .19, cy)          # lung centres
-  rx <- .135; ry <- .20
-  ell(cx, cy, .40, .29, d, shadow = TRUE)                # chest wall
-  ell(rl[1], rl[2], rx, ry, l)                           # right lung (image left)
-  ell(ll[1], ll[2], rx, ry, l)                           # left lung
+  # Torso: a rounded trapezoid, wider at the lower ribs.
+  u <- seq(0, 2 * pi, length.out = 200)
+  tx <- cx + .36 * sign(cos(u)) * abs(cos(u))^.7 * (1 - .12 * sin(u))
+  ty <- .50 + .33 * sign(sin(u)) * abs(sin(u))^.8
+  g$P(tx, ty, d, shadow = TRUE)
+  # Strokes on the dark torso keep their light colour in every mode (the
+  # shared L() darkens pale strokes for pale badges).
+  bone <- function(x, y, col, lwd) {
+    grid::grid.lines(x, y, gp = grid::gpar(col = col, lwd = lwd,
+                                          lineend = "round", linejoin = "round"))
+  }
+  lw <- if (small) 12 else 6.5
+  n <- if (small) 5L else 7L
+  top <- if (small) .70 else .72
+  step <- if (small) .095 else .068
+  rx <- if (small) c(.18, .24, .27, .28, .27) else
+    c(.15, .20, .235, .26, .275, .28, .275)
+  # Ribs leave the sternum, rise a little, swing out and come down at the
+  # side; the lower ones start further out along the costal margin.
+  sx0 <- if (small) c(.035, .035, .04, .06, .10) else
+    c(.035, .035, .035, .04, .05, .08, .12)
+  flail <- if (small) 3:4 else 3:5
+  for (i in seq_len(n)) {
+    yc <- top - (i - 1) * step
+    y0 <- yc - (sx0[i] - .035) * 1.2
+    for (side in c(-1, 1)) {
+      r <- bez(c(sx0[i], y0), c(rx[i] * .55, yc + .05),
+               c(rx[i] * 1.08, yc + .01), c(rx[i], yc - .075))
+      x <- cx + side * r$x
+      if (side == 1 && i %in% flail) {
+        bone(x[r$t < .58], r$y[r$t < .58], a, lw)
+        bone(x[r$t > .76], r$y[r$t > .76], a, lw)
+      } else {
+        bone(x, r$y, p, lw)
+      }
+    }
+  }
+  # Sternum (manubrium, body, xiphoid) in front.
+  sy <- c(.785, .785, .735, .47, .43, .47, .735)
+  sx <- cx + c(-.042, .042, .026, .026, 0, -.026, -.026)
+  g$P(sx, sy, p, shadow = TRUE)
+  # Clavicles from the manubrium out to the shoulders.
   if (!small) {
-    ell(cx + .045, cy + .06, .085, .075, p)              # heart, anterior
-    ell(cx, cy - .205, .045, .04, p)                     # vertebral body
+    v <- seq(0, 1, length.out = 40)
+    for (side in c(-1, 1)) {
+      bone(cx + side * (.045 + .165 * v), .772 + .022 * sin(pi * v), p, lw)
+    }
   }
-  # Pneumothorax: an air crescent along the anterolateral wall of the right
-  # lung, widest in the middle and tapering to both ends.
-  th <- seq(pi * .30, pi * 1.05, length.out = 80)
-  f <- 1 - (if (small) .62 else .5) * sin(pi * (th - th[1]) / (th[80] - th[1]))
-  ox <- rl[1] + rx * cos(th); oy <- rl[2] + ry * sin(th)
-  ix <- rev(rl[1] + rx * f * cos(th)); iy <- rev(rl[2] - .02 * (1 - f) + ry * f * sin(th))
-  g$P(c(ox, ix), c(oy, iy), a, shadow = TRUE)
-  # A broken rib on the left lateral chest wall: two arcs with a gap.
-  rt <- seq(-pi * .30, -pi * .05, length.out = 30)
-  g$L(cx + .37 * cos(rt), cy + .27 * sin(rt), a, if (small) 12 else 6)
-  rt <- seq(pi * .00, pi * .22, length.out = 30)
-  g$L(cx + .375 * cos(rt), cy + .275 * sin(rt) + .012, a, if (small) 12 else 6)
 }
 v5_motif <- cttir_motif
 cttir_motif <- function(name, s, small = FALSE) {
