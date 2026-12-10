@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "thoraximagR: Thoracic Injury Analysis: Chest CT Measures, Scores and Formulas"
+version: 0.1.0
+authors:
+  - family-names: "Heller"
+    given-names: "R."
+    affiliation: "Ulm University"
+repository-code: "https://github.com/CTTIR/thoraximagR"
+url: "https://cttir.github.io/thoraximagR/"
+license: MIT
+keywords:
+  - thoracic trauma
+  - chest computed tomography
+  - pulmonary contusion
+  - rib fractures
+  - blast lung injury
+  - r-package

@@ -1,0 +1,7 @@
+pat_id,side,rib,area,displaced
+chest_trauma,left,5,lateral,TRUE
+chest_trauma,left,5,anterior,FALSE
+chest_trauma,left,6,lateral,TRUE
+chest_trauma,left,6,anterior,FALSE
+chest_trauma,left,7,lateral,TRUE
+chest_trauma,left,7,anterior,FALSE

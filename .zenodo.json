@@ -1,0 +1,36 @@
+{
+  "upload_type": "software",
+  "title": "thoraximagR: Thoracic Injury Analysis: Chest CT Measures, Scores and Formulas",
+  "version": "0.1.0",
+  "description": "<p>thoraximagR provides building blocks for the analysis of thoracic injuries in research and teaching, whatever the mechanism (blunt, penetrating or blast): pulmonary contusion in percent of lung volume, lung aeration compartments, pneumothorax and haemothorax volumes, rib fracture patterns with flail segments, the RibScore, CT contusion grades, pneumothorax size rules, the Mergo haemothorax formula, the Berlin and global ARDS definitions, the blast lung injury classification, ISS and NISS, DICOM and NIfTI input in R, slice plots and a catalogue of open chest datasets. Synthetic chest CT phantoms with known injuries let every example run without patient data.</p>",
+  "creators": [
+    {
+      "name": "Heller, R.",
+      "affiliation": "Ulm University"
+    }
+  ],
+  "contributors": [],
+  "license": "mit",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "thoracic-trauma",
+    "chest-ct",
+    "pulmonary-contusion",
+    "rib-fractures",
+    "pneumothorax",
+    "blast-lung-injury",
+    "medical-imaging",
+    "r-package",
+    "rstats"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/CTTIR/thoraximagR",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ],
+  "notes": "Prepared draft. Not yet published."
+}

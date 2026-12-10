@@ -1,0 +1,54 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+
+# R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+renv/library/
+renv/staging/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node, Quarto
+node_modules/
+.quarto/
+
+# --- Agent, prompt, orchestration and audit files stay local (not versioned) ---
+AGENTS.md
+AGENTS.override.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.claude/
+.codex/
+.gemini/
+.cursor/
+.cursorrules
+.aider*
+.windsurf*
+.agent/
+.agents/
+.llm/
+.mcp.json
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+# --- end agent block ---
+
+# Local validation data and outputs
+validation/local/
+*.Rcheck/
+_coverage/
+docs/
+/doc/
+/Meta/
