@@ -43,3 +43,14 @@ test_that("SOFA-2 respiratory component", {
                c(0L, 2L, 3L, 4L))
   expect_true(is.na(s2(sf = 200, spo2 = 99, support = TRUE)))
 })
+
+test_that("SOFA warns when SOFA-2 inputs are given to version sofa (I6)", {
+  expect_warning(sofa_respiratory(pf = 150, version = "sofa", ecmo = TRUE),
+                 class = "thoraximagR_warning_input")
+  expect_warning(sofa_respiratory(pf = 150, sf = 200, spo2 = 95),
+                 class = "thoraximagR_warning_input")
+  expect_no_warning(sofa_respiratory(pf = 150))
+  expect_error(sofa_respiratory(pf = 150, sf = 200, spo2 = 0.95, version = "sofa2"),
+               class = "thoraximagR_error_input")
+  expect_error(sofa_respiratory(pf = -10), class = "thoraximagR_error_input")
+})

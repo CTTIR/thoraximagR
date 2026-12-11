@@ -7,7 +7,7 @@ test_that("clean_lesion_mask() removes small parts by label", {
   expect_s3_class(out, "thx_image")
   expect_equal(out$data[25, 25, 8], 0)
   expect_equal(sum(out$data == 3), 11 * 11 * 4)
-  expect_equal(sum(out$data == 5), 4)               # SAH not named: kept
+  expect_equal(sum(out$data == 5), 4)               # rib fracture not named: kept
   rem <- attr(out, "removed")
   expect_equal(rem$components_removed[rem$label == 3], 1L)
   all <- clean_lesion_mask(m, min_ml = 0.005, pixdim = c(1, 1, 1))

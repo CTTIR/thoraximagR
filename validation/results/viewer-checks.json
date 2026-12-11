@@ -1,0 +1,18 @@
+{
+  "mobile": {
+    "overflow": false,
+    "columns": "372px",
+    "errors": []
+  },
+  "interactions": {
+    "sliceMoved": true,
+    "sliceCanvasChanged": true,
+    "toggleChangedSurface": true,
+    "rotationChangedSurface": true,
+    "resetRestoredPosition": true,
+    "offlineWindowWorked": true,
+    "exportedBytes": 48309
+  },
+  "errors": [],
+  "externalRequests": []
+}

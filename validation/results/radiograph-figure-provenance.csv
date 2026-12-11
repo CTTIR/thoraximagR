@@ -1,0 +1,4 @@
+"site","id","mask_pixels","image_fraction","selection"
+"SiteA","SiteA-14",39179,0.0373640060424805,"closest to site median foreground fraction"
+"SiteB","SiteB-91",38284,0.0365104675292969,"closest to site median foreground fraction"
+"SiteC","SiteC-30",28890,0.0275516510009766,"closest to site median foreground fraction"

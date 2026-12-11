@@ -1,0 +1,78 @@
+{
+  "generated_utc": "2026-12-11T07:53:20.568345+00:00",
+  "scope": "Software and data consistency, not clinical or segmentation accuracy",
+  "cases": {
+    "effusion": 600,
+    "anatomy": 102,
+    "chestpath": 87,
+    "ptx498": 498
+  },
+  "total_cases": 1287,
+  "case_status": {
+    "passed": 1287
+  },
+  "case_level_checks": 8835,
+  "archive_count": 8,
+  "archive_crc": "all passed",
+  "spatial_units_in_source_headers": {
+    "effusion": {
+      "unknown": 600
+    },
+    "anatomy": {
+      "unknown": 102
+    },
+    "chestpath": {
+      "mm": 87
+    },
+    "ptx498": {
+      "unknown": 498
+    }
+  },
+  "effusion": {
+    "positive_pleural_masks": 216,
+    "zero_pleural_masks": 384,
+    "nonempty_lung_cases": 599,
+    "empty_lung_cases": [
+      "eUVGwNvMsnCZCLUQ"
+    ],
+    "max_absolute_volume_delta_ml": 9.094947017729282e-13
+  },
+  "anatomy": {
+    "structure_masks": 11934,
+    "max_absolute_volume_delta_ml": 1.4210854715202e-14,
+    "expected_grid_rejections": 67,
+    "grid_rejection_cases": [
+      "s1389"
+    ],
+    "nonbinary_masks": [
+      {
+        "id": "s0726",
+        "structure": "costal_cartilages",
+        "foreground_labels": "1;4"
+      },
+      {
+        "id": "s0928",
+        "structure": "costal_cartilages",
+        "foreground_labels": "1;4"
+      }
+    ],
+    "empty_lung_cases": [
+      "s0454",
+      "s0573",
+      "s1358",
+      "s1359",
+      "s1385",
+      "s1399",
+      "s1401"
+    ],
+    "cases_with_lobar_aeration": 94
+  },
+  "chestpath": {
+    "image_and_plot_checks_passed": 87
+  },
+  "ptx498": {
+    "png_nifti_equivalent": 498,
+    "max_pixel_count_delta": 0,
+    "physical_area_assumed": false
+  }
+}

@@ -21,9 +21,17 @@
 #' @param regions Character. The six region columns of `data` for `iss()`.
 #'   Default `c("head_neck", "face", "chest", "abdomen", "extremities",
 #'   "external")`.
-#' @param injuries Character. Injury columns for `niss()`. Default: all
-#'   columns of `data`.
-#' @return Integer vector, one value per row.
+#' @param injuries Character. Injury columns for `niss()`. Default `NULL`:
+#'   all numeric columns of `data`, so an identifier column in text form is
+#'   left out. Recognisable numeric identifier columns cause an error;
+#'   explicitly select injury columns in clinical tables that contain other
+#'   numeric variables. The function cannot infer the meaning of arbitrary names.
+#' @param unknown How to treat AIS 9 (severity unknown): `"na"` (default)
+#'   gives `NA` for the patient, `"ignore"` scores the known injuries only,
+#'   which can underestimate the score. A known AIS 6 always gives 75,
+#'   including when another injury has unknown severity.
+#' @return Integer vector, one value per row. A row with no injury coded
+#'   (all `NA`) gives `NA`, not 0.
 #' @references Baker SP, O'Neill B, Haddon W Jr, Long WB (1974). The injury
 #'   severity score: a method for describing patients with multiple injuries
 #'   and evaluating emergency care. *Journal of Trauma* 14(3):187-196.
@@ -40,21 +48,43 @@
 #'
 #' inj <- data.frame(a1 = c(4, 3), a2 = c(3, 3), a3 = c(2, 2), a4 = c(1, NA))
 #' niss(inj)
+#' niss(data.frame(id = c("A", "B"), inj))
 iss <- function(data, regions = c("head_neck", "face", "chest", "abdomen",
-                                  "extremities", "external")) {
+                                  "extremities", "external"),
+                unknown = c("na", "ignore")) {
+  unknown <- rlang::arg_match(unknown)
   if (length(regions) != 6L) {
     cli::cli_abort("{.arg regions} must name the six ISS body regions.",
                    class = "thoraximagR_error_input")
   }
   m <- ais_matrix(data, regions)
-  sum_top3(m)
+  sum_top3(m, unknown)
 }
 
 #' @rdname iss
 #' @export
-niss <- function(data, injuries = names(data)) {
+niss <- function(data, injuries = NULL, unknown = c("na", "ignore")) {
+  unknown <- rlang::arg_match(unknown)
+  if (is.null(injuries)) {
+    if (!is.data.frame(data)) {
+      cli::cli_abort("{.arg data} must be a data frame.",
+                     class = "thoraximagR_error_input")
+    }
+    injuries <- names(data)[vapply(data, is.numeric, logical(1))]
+    identifiers <- grepl("(^id$|(^|_)(id|identifier)$|^patient$|^subject$)",
+                         injuries, ignore.case = TRUE)
+    if (any(identifiers)) {
+      cli::cli_abort(c("Numeric identifier columns require an explicit {.arg injuries} selection.",
+                       "i" = "Select only AIS severity columns; identifiers are never injury severities."),
+                     class = "thoraximagR_error_input")
+    }
+    if (!length(injuries)) {
+      cli::cli_abort("{.arg data} has no numeric injury columns.",
+                     class = "thoraximagR_error_input")
+    }
+  }
   m <- ais_matrix(data, injuries)
-  sum_top3(m)
+  sum_top3(m, unknown)
 }
 
 # Internal ----------------------------------------------------------------
@@ -64,9 +94,19 @@ ais_matrix <- function(data, cols, call = rlang::caller_env()) {
     cli::cli_abort("{.arg data} must be a data frame.",
                    class = "thoraximagR_error_input", call = call)
   }
+  if (!is.character(cols) || !length(cols) || anyNA(cols) || anyDuplicated(cols)) {
+    cli::cli_abort("Select distinct AIS column names.",
+                   class = "thoraximagR_error_input", call = call)
+  }
   missing <- setdiff(cols, names(data))
   if (length(missing)) {
     cli::cli_abort("Column{?s} {.field {missing}} not found in {.arg data}.",
+                   class = "thoraximagR_error_input", call = call)
+  }
+  num <- vapply(data[, cols, drop = FALSE],
+                function(x) is.numeric(x) || all(is.na(x)), logical(1))
+  if (!all(num)) {
+    cli::cli_abort("AIS column{?s} {.field {cols[!num]}} must be numeric.",
                    class = "thoraximagR_error_input", call = call)
   }
   m <- as.matrix(data[, cols, drop = FALSE])
@@ -79,11 +119,16 @@ ais_matrix <- function(data, cols, call = rlang::caller_env()) {
   m
 }
 
-sum_top3 <- function(m) {
+sum_top3 <- function(m, unknown = "na") {
+  if (!nrow(m)) return(integer())
   out <- apply(m, 1L, function(r) {
-    if (any(r == 9, na.rm = TRUE)) return(NA_integer_)
+    if (any(r == 6, na.rm = TRUE)) return(75L)
+    if (any(r == 9, na.rm = TRUE)) {
+      if (unknown == "na") return(NA_integer_)
+      r[r == 9] <- NA
+    }
     r <- r[!is.na(r)]
-    if (any(r == 6)) return(75L)
+    if (!length(r)) return(NA_integer_)
     as.integer(sum(utils::head(sort(r, decreasing = TRUE), 3L)^2))
   })
   as.integer(out)

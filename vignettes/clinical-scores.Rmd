@@ -1,0 +1,108 @@
+---
+title: "Clinical scores: oxygenation, ARDS and survival"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clinical scores: oxygenation, ARDS and survival}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+```{r setup, message = FALSE}
+library(thoraximagR)
+library(ggplot2)
+```
+
+The scores of thoracic trauma research come from different sources: blood
+gases, ventilator settings, injury coding and vital signs. Every function
+here is vectorised, checks its input, and cites its definition in the
+help page. Values that are impossible (a negative PaO2, an SpO2 written as
+a fraction) are refused rather than silently scored.
+
+## Oxygenation
+
+```{r ratios}
+pf <- pf_ratio(pao2 = c(95, 70, 55, 9.5), fio2 = c(0.4, 50, 0.8, 0.4),
+               unit = c("mmHg"))
+pf
+sf_ratio(spo2 = c(94, 90), fio2 = c(0.4, 0.6))
+```
+
+FiO2 may be a fraction or a percentage.
+
+## ARDS: Berlin and global definitions
+
+The global definition of Matthay et al. (2024) grades intubated patients
+by P/F or S/F, and recognises ARDS without grading in patients on
+high-flow oxygen or non-invasive ventilation, and in resource-limited
+settings from S/F alone. Without the required support, the definition
+does not apply and the result is `NA`:
+
+```{r ards}
+ards_berlin(pf = c(320, 250, 150, 80))
+
+ards_global(
+  pf = c(150, 150, 150, NA),
+  sf = c(NA, NA, NA, 280), spo2 = c(NA, NA, NA, 94),
+  setting = c("intubated", "non_intubated", "non_intubated", "resource_limited"),
+  flow = c(NA, 40, NA, NA)
+)
+```
+
+The third patient is not on high-flow oxygen or CPAP, so no statement is
+made.
+
+## Murray score and SOFA
+
+```{r murray-sofa}
+murray_lis(quadrants = 3, pf = 120, peep = 12, compliance = 25)
+sofa_respiratory(pf = c(350, 250, 180, 90), support = c(FALSE, FALSE, TRUE, TRUE))
+sofa_respiratory(pf = c(350, 250, 180, 90), support = c(FALSE, FALSE, TRUE, TRUE),
+                 version = "sofa2")
+```
+
+## Blast lung injury
+
+Blast is one mechanism of thoracic injury. The classification of Pizov et
+al. (1999) grades primary blast lung injury from P/F, the radiographic
+pattern and air leak:
+
+```{r blast}
+blast_lung_severity(pf = c(250, 150, 150, 50),
+                    infiltrates = c("localised", "diffuse", "bilateral_diffuse", NA),
+                    bronchopleural_fistula = c("no", "no", "yes", "no"))
+```
+
+## Injury severity and survival
+
+ISS and NISS take AIS severities (the digit after the point of an AIS code);
+the AIS dictionary itself is not part of the package. The Revised Trauma
+Score and TRISS add physiology and age:
+
+```{r survival}
+pts <- data.frame(id = c("P1", "P2", "P3"),
+                  head_neck = c(0, 3, 2), face = c(1, 0, 0), chest = c(4, 3, 5),
+                  abdomen = c(2, 0, 3), extremities = c(3, 2, 2), external = c(1, 1, 0))
+pts$iss <- iss(pts)
+pts$rts <- rts(gcs = c(15, 9, 6), sbp = c(120, 85, 70), rr = c(18, 28, 8))
+pts$ps <- triss(pts$rts, pts$iss, age = c(34, 61, 72), mechanism = "blunt")
+pts[, c("id", "iss", "rts", "ps")]
+```
+
+```{r triss-plot}
+grid <- expand.grid(iss = seq(1, 75, 1), rts = c(4, 6, 7.84))
+grid$ps <- triss(grid$rts, grid$iss, age = 40)
+ggplot(grid, aes(iss, ps, colour = factor(rts))) +
+  geom_line(linewidth = 1) +
+  labs(x = "Injury Severity Score", y = "Probability of survival (TRISS)",
+       colour = "RTS") +
+  theme_thx()
+```
+
+The MTOS coefficients (Champion et al. 1990) are the default; the revised
+coefficients or a named vector of local coefficients can be passed through
+`coefficients`.

@@ -37,7 +37,7 @@ create_qc_log <- function(path = NULL) {
 #' qc <- create_qc_log()
 #' entry <- tibble::tibble(
 #'   pat_id = "THX001", session = "ses-01", rater = "RH",
-#'   date = Sys.Date(), seg_type = "sc", quality = "good", notes = ""
+#'   date = Sys.Date(), seg_type = "manual", quality = "good", notes = ""
 #' )
 #' qc <- update_qc_log(qc, entry)
 #' qc
@@ -65,7 +65,7 @@ update_qc_log <- function(qc_log, entries, output_csv = NULL) {
 #' @examples
 #' qc <- tibble::tibble(
 #'   pat_id = "THX001", session = "ses-01", rater = "RH",
-#'   date = as.Date("2025-01-10"), seg_type = "sc", quality = "good",
+#'   date = as.Date("2025-01-10"), seg_type = "manual", quality = "good",
 #'   notes = ""
 #' )
 #' validate_qc_log(qc)

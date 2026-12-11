@@ -32,7 +32,7 @@ order with \code{\link[=reorient_ras]{reorient_ras()}}, so the patient's right i
 left of the picture; letters at the edges show the orientation.}
 
 \item{window}{Character. CT window: \code{"lung"}, \code{"mediastinum"}, \code{"bone"},
-or \code{"none"} for the full intensity range (e.g. MRI).}
+or \code{"none"} for the full intensity range.}
 
 \item{labels}{Tibble with \code{label} and \code{name} for the mask legend.
 Default \code{thx_labels("thoraximagR")}.}
@@ -45,7 +45,7 @@ Default \code{thx_labels("thoraximagR")}.}
 A ggplot object.
 }
 \description{
-Draws one slice of a CT or MRI with ggplot2, optionally with a lesion
+Draws one slice of a CT with ggplot2, optionally with a lesion
 label map on top. CT is shown in a standard window: \code{"lung"} (width 1500,
 level -600 HU), \code{"mediastinum"} (width 350, level 40 HU) or \code{"bone"}
 (width 2800, level 600 HU). Images are shown in radiological convention: the

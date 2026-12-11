@@ -11,6 +11,8 @@ contusion_percent(
   method = c("mask", "hu"),
   hu_range = c(-500, 100),
   label = NULL,
+  by_label = FALSE,
+  labels = thx_labels("lungs"),
   pixdim = NULL
 )
 }
@@ -18,26 +20,39 @@ contusion_percent(
 \item{ct}{CT image in HU: a \code{thx_image}, a NIfTI path, or an array (then
 \code{pixdim} is needed).}
 
-\item{lung_mask}{Lung mask on the same grid; every non-zero voxel counts
-as lung. With \code{by_label = TRUE} each label is reported separately
-(e.g. 1 = right, 2 = left lung).}
+\item{lung_mask}{Lung mask on the same physical grid (dimensions and
+voxel-to-world matrix) as \code{ct}; a plain array takes the grid of \code{ct}.
+Integer values; every non-zero voxel counts as lung. With
+\code{by_label = TRUE} each label is reported separately.}
 
-\item{contusion}{Contusion mask (for \code{method = "mask"}): every non-zero
-voxel counts, or only \code{label} if given.}
+\item{contusion}{Contusion mask or label map (for \code{method = "mask"}) on
+the grid of \code{ct}.}
 
 \item{method}{Character. \code{"mask"} or \code{"hu"}.}
 
 \item{hu_range}{Numeric of length 2. HU range for \code{method = "hu"}.
 Default \code{c(-500, 100)}.}
 
-\item{label}{Optional integer: the contusion label in \code{contusion}, e.g. 3
-for \code{\link[=thx_labels]{thx_labels()}}.}
+\item{label}{Integer: the contusion label in \code{contusion}. Needed when
+\code{contusion} holds more than one non-zero value.}
 
-\item{pixdim}{Numeric vector of length 3 (mm), for plain arrays.}
+\item{by_label}{Logical. Report each lung of \code{lung_mask} separately
+(the percent of that lung), plus both lungs together. Default \code{FALSE}.}
+
+\item{labels}{Tibble with \code{label} and \code{name} used to name the lungs with
+\code{by_label = TRUE}. Default \code{\link[=thx_labels]{thx_labels()}} scheme \code{"lungs"} (1 right,
+2 left).}
+
+\item{pixdim}{Numeric vector of length 3 (mm), for a plain array \code{ct}.}
 }
 \value{
-Tibble with \code{method}, \code{hu_from}, \code{hu_to}, \code{lung_ml},
-\code{contusion_ml}, \code{percent}, \code{grade_wagner} and \code{severe_miller}.
+Tibble with \code{lung} (\code{"both"} or the lung name), \code{method},
+\code{hu_from}, \code{hu_to}, \code{lung_ml}, \code{contusion_ml}, \code{percent},
+\code{missing_ml}, \code{grade_wagner} and \code{severe_miller}. \code{contusion_ml} is the
+observed positive volume. If attenuation (HU method) or contusion labels
+(mask method) are missing inside the lung, \code{percent} and grades are
+\code{NA}, rather than treating unknown voxels as uninjured. The grades are
+defined for both lungs together.
 }
 \description{
 The measure behind the CT contusion grades of Wagner et al. (1988) and
@@ -47,7 +62,9 @@ Two ways are offered, and the result records which one was used:
 \details{
 \itemize{
 \item \code{method = "mask"}: from a contusion mask (manual or automatic), the
-voxels of \code{contusion} inside the lung mask.
+voxels of \code{label} in \code{contusion}. A mask with a single non-zero value
+needs no \code{label}; a label map with several classes (such as
+\code{\link[=thx_labels]{thx_labels()}}, where contusion is 3) needs it.
 \item \code{method = "hu"}: from attenuation, the voxels inside the lung mask
 whose HU lies in \code{hu_range} (default -500 to +100 HU, the poorly and
 non-aerated compartments). This is a crude surrogate: it also counts
@@ -57,14 +74,16 @@ threshold, so the range must be reported with the result.
 }
 
 The lung mask must include the contused, dense lung; masks from tools
-trained on healthy lungs may leave it out. The lung volume excludes
-pneumothorax and pleural fluid.
+trained on healthy lungs may leave it out. With \code{method = "mask"},
+contusion voxels outside the lung mask are added to the lung volume. The
+lung volume excludes pneumothorax and pleural fluid.
 }
 \examples{
 ct <- thx_example("chest_trauma")
 lungs <- thx_example("chest_trauma", "lungs")
 mask <- thx_example("chest_trauma", "mask")
-contusion_percent(ct, lungs, mask, method = "mask", label = 3)
+contusion_percent(ct, lungs, mask, label = 3)
+contusion_percent(ct, lungs, mask, label = 3, by_label = TRUE)
 contusion_percent(ct, lungs, method = "hu")
 }
 \seealso{

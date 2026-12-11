@@ -22,7 +22,7 @@
 #' @return Integer vector, 2 to 11; `NA` where an input is missing.
 #' @references Pressley CM, Fry WR, Philp AS, Berry SD, Smith RS (2012).
 #'   Predicting outcome of patients with chest wall injury. *American
-#'   Journal of Surgery* 204(6):910-913.
+#'   Journal of Surgery* 204(6):910-914.
 #'   \doi{10.1016/j.amjsurg.2012.05.015}
 #' @export
 #' @examples
@@ -37,6 +37,10 @@ chest_trauma_score <- function(age, n_rib_fractures, contusion,
   check_lengths(list(age = age, n_rib_fractures = n_rib_fractures,
                      contusion = contusion, bilateral_ribs = bilateral_ribs))
   check_nonnegative(age = age, n_rib_fractures = n_rib_fractures)
+  if (any(n_rib_fractures != floor(n_rib_fractures), na.rm = TRUE)) {
+    cli::cli_abort("{.arg n_rib_fractures} must contain whole counts.",
+                   class = "thoraximagR_error_input")
+  }
   p_age <- ifelse(age < 45, 1L, ifelse(age <= 65, 2L, 3L))
   p_rib <- ifelse(n_rib_fractures < 3, 1L, ifelse(n_rib_fractures <= 5, 2L, 3L))
   p_con <- c(none = 0L, mild = 1L, severe = 2L, bilateral = 3L)[contusion]
@@ -159,7 +163,15 @@ sofa_respiratory <- function(pf = NA_real_, support = FALSE,
   check_lengths(args)
   n <- common_length(args)
   pf <- rep_len(pf, n); support <- rep_len(support, n)
+  check_nonnegative(pf = pf, sf = sf)
+  check_spo2_percent(spo2)
   if (version == "sofa") {
+    if (any(!is.na(sf)) || any(ecmo, na.rm = TRUE) || any(ceiling, na.rm = TRUE)) {
+      cli::cli_warn(c(
+        "{.arg sf}, {.arg ecmo} and {.arg ceiling} are used only by {.code version = \"sofa2\"}.",
+        "i" = "The original SOFA scores P/F alone; they were ignored."
+      ), class = "thoraximagR_warning_input")
+    }
     pts <- 4L - findInterval(pf, c(100, 200, 300, 400))
     pts <- ifelse(!support & pts > 2L, 2L, pts)
     return(as.integer(pts))
@@ -177,12 +189,3 @@ sofa_respiratory <- function(pf = NA_real_, support = FALSE,
 }
 
 # Abort if any of the named numeric arguments is negative.
-check_nonnegative <- function(..., call = rlang::caller_env()) {
-  args <- list(...)
-  bad <- vapply(args, function(x) any(x < 0, na.rm = TRUE), logical(1))
-  if (any(bad)) {
-    cli::cli_abort("{.arg {names(args)[bad]}} must not be negative.",
-                   class = "thoraximagR_error_input", call = call)
-  }
-  invisible(TRUE)
-}

@@ -5,3 +5,4 @@ chest_trauma,left,6,lateral,TRUE
 chest_trauma,left,6,anterior,FALSE
 chest_trauma,left,7,lateral,TRUE
 chest_trauma,left,7,anterior,FALSE
+chest_trauma,right,9,posterior,FALSE

@@ -9,7 +9,12 @@ anonymize_dicom(
   mapping_csv,
   prefix = "THX",
   engine = c("r", "pydicom"),
-  python = Sys.getenv("PYTHON_BIN", "python3")
+  python = Sys.getenv("PYTHON_BIN", "python3"),
+  output_dir = NULL,
+  dry_run = FALSE,
+  report = FALSE,
+  report_csv = paste0(mapping_csv, ".files.csv"),
+  overwrite = FALSE
 )
 }
 \arguments{
@@ -24,9 +29,32 @@ anonymize_dicom(
 
 \item{python}{Character. Python executable for \code{engine = "pydicom"}.
 Default uses \code{PYTHON_BIN} environment variable or \code{"python3"}.}
+
+\item{output_dir}{Character or \code{NULL}. Write a separate tree here, keeping
+patient/session folder names; \code{NULL} retains the in-place behavior.
+Input and output directories must not overlap. Existing output files
+require \code{overwrite = TRUE}.}
+
+\item{dry_run}{Logical. Parse and validate every input without writing
+DICOM files, the mapping or the report. Does not certify that files
+already on disk have been de-identified.}
+
+\item{report}{Logical. Return the per-file data frame instead of the
+integer exit code. Its \code{exit_code} attribute is 0 for a complete run
+and 1 if any file failed or was skipped.}
+
+\item{report_csv}{Character. Per-file receipt, by default beside the
+mapping. It contains original paths and must also be stored securely.}
+
+\item{overwrite}{Logical. Permit replacement of existing separate outputs
+and existing mapping/report files. In-place DICOM replacement is the
+documented default and does not require this flag.}
 }
 \value{
-Exit code (invisible; 0 on success).
+Invisibly, integer 0 only when all inventoried files completed
+(or passed validation in a dry run), otherwise 1 with a warning. With
+\code{report = TRUE}, a data frame of input/output paths, anonymous IDs,
+statuses and messages. Failures never receive a completion marker.
 }
 \description{
 Replaces identifying header fields and removes private tags in every file
@@ -37,7 +65,11 @@ patient folder (\verb{<dicom_dir>/<folder>/}) gets a new ID \verb{<prefix>001},
 name to new ID is saved to \code{mapping_csv}.
 }
 \details{
-\strong{WARNING:} This modifies DICOM files in-place. Create a backup first.
+\strong{WARNING:} With \code{output_dir = NULL}, this modifies files in-place.
+Create a backup first. Each file is fully rewritten in a sibling temporary
+file, then replaced by rename; a failed write preserves the original.
+The CSV receipt is updated after each file; a \code{pending} entry indicates
+an interrupted run. No whole-batch transaction is promised.
 The mapping CSV must NOT be stored in the project directory.
 
 What is changed (both engines), following the Basic Application Level

@@ -14,11 +14,33 @@
 #'   `"pydicom"` (Python 3 with 'pydicom').
 #' @param python Character. Python executable for `engine = "pydicom"`.
 #'   Default uses `PYTHON_BIN` environment variable or `"python3"`.
-#' @return Exit code (invisible; 0 on success).
+#' @param output_dir Character or `NULL`. Write a separate tree here, keeping
+#'   patient/session folder names; `NULL` retains the in-place behavior.
+#'   Input and output directories must not overlap. Existing output files
+#'   require `overwrite = TRUE`.
+#' @param dry_run Logical. Parse and validate every input without writing
+#'   DICOM files, the mapping or the report. Does not certify that files
+#'   already on disk have been de-identified.
+#' @param report Logical. Return the per-file data frame instead of the
+#'   integer exit code. Its `exit_code` attribute is 0 for a complete run
+#'   and 1 if any file failed or was skipped.
+#' @param report_csv Character. Per-file receipt, by default beside the
+#'   mapping. It contains original paths and must also be stored securely.
+#' @param overwrite Logical. Permit replacement of existing separate outputs
+#'   and existing mapping/report files. In-place DICOM replacement is the
+#'   documented default and does not require this flag.
+#' @return Invisibly, integer 0 only when all inventoried files completed
+#'   (or passed validation in a dry run), otherwise 1 with a warning. With
+#'   `report = TRUE`, a data frame of input/output paths, anonymous IDs,
+#'   statuses and messages. Failures never receive a completion marker.
 #' @export
 #'
 #' @details
-#' **WARNING:** This modifies DICOM files in-place. Create a backup first.
+#' **WARNING:** With `output_dir = NULL`, this modifies files in-place.
+#' Create a backup first. Each file is fully rewritten in a sibling temporary
+#' file, then replaced by rename; a failed write preserves the original.
+#' The CSV receipt is updated after each file; a `pending` entry indicates
+#' an interrupted run. No whole-batch transaction is promised.
 #' The mapping CSV must NOT be stored in the project directory.
 #'
 #' What is changed (both engines), following the Basic Application Level
@@ -63,64 +85,117 @@ anonymize_dicom <- function(dicom_dir,
                             mapping_csv,
                             prefix = "THX",
                             engine = c("r", "pydicom"),
-                            python = Sys.getenv("PYTHON_BIN", "python3")) {
+                            python = Sys.getenv("PYTHON_BIN", "python3"),
+                            output_dir = NULL, dry_run = FALSE, report = FALSE,
+                            report_csv = paste0(mapping_csv, ".files.csv"),
+                            overwrite = FALSE) {
   rlang::check_required(dicom_dir)
   rlang::check_required(mapping_csv)
   engine <- rlang::arg_match(engine)
-
+  for (x in list(dicom_dir, mapping_csv, prefix, report_csv)) check_string(x)
+  for (x in list(dry_run, report, overwrite)) {
+    if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+      cli::cli_abort("Flags must be TRUE or FALSE.", class = "thoraximagR_error_input")
+    }
+  }
+  if (!nzchar(prefix) || grepl("[\r\n]", prefix)) {
+    cli::cli_abort("The ID prefix must be nonempty and contain no newline.",
+                   class = "thoraximagR_error_input")
+  }
   if (!dir.exists(dicom_dir)) {
     cli::cli_abort("DICOM directory not found: {.path {dicom_dir}}",
                    class = "thoraximagR_error_input")
   }
-  if (engine == "r") {
-    return(invisible(dicom_anonymize_r(dicom_dir, mapping_csv, prefix)))
+  dicom_dir <- normalizePath(dicom_dir, winslash = "/", mustWork = TRUE)
+  if (!is.null(output_dir)) {
+    check_string(output_dir)
+    output_dir <- dicom_absolute_path(output_dir)
+    if (dicom_paths_overlap(dicom_dir, output_dir)) {
+      cli::cli_abort("Input and output DICOM directories must not overlap.",
+                     class = "thoraximagR_error_input")
+    }
   }
-
+  mapping_csv <- dicom_absolute_path(mapping_csv)
+  report_csv <- dicom_absolute_path(report_csv)
+  if (identical(mapping_csv, report_csv)) {
+    cli::cli_abort("Mapping and per-file report must be different files.",
+                   class = "thoraximagR_error_input")
+  }
+  if (!dry_run && !overwrite && any(file.exists(c(mapping_csv, report_csv)))) {
+    cli::cli_abort("Mapping or report already exists; choose new paths or overwrite = TRUE.",
+                   class = "thoraximagR_error_input")
+  }
+  if (engine == "r") {
+    return(invisible(dicom_anonymize_r(dicom_dir, mapping_csv, prefix,
+      output_dir, dry_run, report, report_csv, overwrite)))
+  }
   pydicom_check <- check_pydicom(python = python, verbose = FALSE)
   if (!pydicom_check$available) {
-    cli::cli_abort(c(
-      "pydicom is required for DICOM anonymisation.",
-      "i" = "Install with: {.code pip install pydicom}"
-    ), class = "thoraximagR_error_tool")
+    cli::cli_abort(c("pydicom is required for DICOM anonymisation.",
+      "i" = "Install with: {.code pip install pydicom}"),
+      class = "thoraximagR_error_tool")
   }
-
   script <- system.file("python", "anonymize_dicom.py", package = "thoraximagR")
   if (!nzchar(script)) {
-    cli::cli_abort(
-      "Bundled Python script not found. Is thoraximagR installed correctly?",
-      class = "thoraximagR_error_tool"
-    )
-  }
-
-  mapping_dir <- dirname(mapping_csv)
-  if (!dir.exists(mapping_dir)) {
-    dir.create(mapping_dir, recursive = TRUE)
-  }
-
-  cli::cli_alert_warning(
-    "This will modify DICOM files in-place. Ensure you have a backup!"
-  )
-
-  exit_code <- system2(
-    command = python,
-    args = c(
-      shQuote(script),
-      shQuote(dicom_dir),
-      shQuote(mapping_csv),
-      shQuote(prefix)
-    ),
-    stdout = "", stderr = ""
-  )
-
-  if (exit_code != 0L) {
-    cli::cli_abort("DICOM anonymisation failed with exit code {exit_code}.",
+    cli::cli_abort("Bundled Python script not found. Is thoraximagR installed correctly?",
                    class = "thoraximagR_error_tool")
   }
+  receipt <- if (dry_run) tempfile(fileext = ".csv") else report_csv
+  if (dry_run) on.exit(unlink(receipt), add = TRUE)
+  if (!dry_run) dir.create(dirname(mapping_csv), recursive = TRUE, showWarnings = FALSE)
+  if (!dry_run && is.null(output_dir)) {
+    cli::cli_alert_warning("This will modify DICOM files in-place. Ensure you have a backup!")
+  }
+  args <- c(shQuote(script), shQuote(dicom_dir), shQuote(mapping_csv),
+            shQuote(prefix), "--report", shQuote(receipt),
+            if (!is.null(output_dir)) c("--output-dir", shQuote(output_dir)),
+            if (dry_run) "--dry-run", if (overwrite) "--overwrite")
+  exit_code <- system2(python, args, stdout = "", stderr = "")
+  if (!exit_code %in% c(0L, 2L) || !file.exists(receipt)) {
+    cli::cli_abort("DICOM anonymisation failed with exit code {exit_code}; no complete receipt is available.",
+                   class = "thoraximagR_error_tool")
+  }
+  rows <- utils::read.csv(receipt, colClasses = "character", check.names = FALSE)
+  invisible(dicom_batch_result(rows, report, dry_run, mapping_csv))
+}
 
-  cli::cli_alert_success(
-    "DICOM anonymisation complete. Mapping: {.path {mapping_csv}}"
-  )
-  invisible(exit_code)
+# Normalize missing output paths through their nearest existing ancestor,
+# including symlink resolution, without creating directories during a dry run.
+dicom_absolute_path <- function(path) {
+  check_string(path)
+  if (!nzchar(path)) {
+    cli::cli_abort("Paths must be nonempty.", class = "thoraximagR_error_input")
+  }
+  suffix <- character()
+  ancestor <- path.expand(path)
+  while (!file.exists(ancestor) && !dir.exists(ancestor)) {
+    suffix <- c(basename(ancestor), suffix)
+    parent <- dirname(ancestor)
+    if (identical(parent, ancestor)) break
+    ancestor <- parent
+  }
+  base <- normalizePath(ancestor, winslash = "/", mustWork = TRUE)
+  for (part in suffix) {
+    if (part == "..") base <- dirname(base) else if (part != ".") base <- file.path(base, part)
+  }
+  base
+}
+
+dicom_paths_overlap <- function(a, b) {
+  a <- sub("/+$", "", a)
+  b <- sub("/+$", "", b)
+  if (.Platform$OS.type == "windows") { a <- tolower(a); b <- tolower(b) }
+  identical(a, b) || startsWith(a, paste0(b, "/")) || startsWith(b, paste0(a, "/"))
+}
+
+dicom_separate_destination <- function(path, output_dir, input_dir) {
+  actual <- dicom_absolute_path(path)
+  if (!startsWith(actual, paste0(output_dir, "/")) ||
+      dicom_paths_overlap(actual, input_dir)) {
+    cli::cli_abort("An output path resolves outside the separate output directory or into the input tree.",
+                   class = "thoraximagR_error_input")
+  }
+  actual
 }
 
 # What anonymize_dicom() does with each attribute, after the Basic
@@ -181,8 +256,7 @@ dicom_anon_remove <- dicom_anon_actions$keyword[
   !dicom_anon_actions$action %in% c("ID", "M")
 ]
 
-dicom_anon_method <- paste("thoraximagR anonymize_dicom(): PS3.15 Basic Profile",
-                           "subset; dates, UIDs kept")
+dicom_anon_method <- "thoraximagR PS3.15 subset; dates and UIDs retained"
 
 # The two de-identification marker elements, in tag order.
 dicom_anon_markers <- function(explicit) {
@@ -191,59 +265,125 @@ dicom_anon_markers <- function(explicit) {
 }
 
 # R engine of anonymize_dicom(): same changes as the Python script.
-dicom_anonymize_r <- function(dicom_dir, mapping_csv, prefix) {
-  dir.create(dirname(mapping_csv), recursive = TRUE, showWarnings = FALSE)
-  cli::cli_alert_warning(
-    "This will modify DICOM files in-place. Ensure you have a backup!"
-  )
+dicom_anonymize_r <- function(dicom_dir, mapping_csv, prefix,
+                             output_dir = NULL, dry_run = FALSE,
+                             report = FALSE, report_csv = paste0(mapping_csv, ".files.csv"),
+                             overwrite = FALSE) {
   pats <- sort_c(list.dirs(dicom_dir, recursive = FALSE))
   anon <- sprintf("%s%03d", prefix, seq_along(pats))
-  failed <- character()
-  dicomdirs <- character()
+  rows <- data.frame(input = character(), output = character(),
+                     anon_id = character(), status = character(),
+                     message = character(), stringsAsFactors = FALSE)
   for (i in seq_along(pats)) {
-    cli::cli_inform("Anonymising {basename(pats[i])} -> {anon[i]}")
-    for (f in list.files(pats[i], recursive = TRUE, full.names = TRUE)) {
-      if (toupper(basename(f)) == "DICOMDIR") {
-        dicomdirs <- c(dicomdirs, f)
-        next
-      }
-      ok <- tryCatch({
-        dicom_anonymize_file(f, anon[i])
-        TRUE
-      }, error = function(e) FALSE)
-      if (!ok) failed <- c(failed, f)
+    files <- list.files(pats[i], recursive = TRUE, full.names = TRUE,
+                        all.files = TRUE, no.. = TRUE)
+    if (!length(files)) next
+    relative <- substring(files, nchar(dicom_dir) + 2)
+    rows <- rbind(rows, data.frame(input = files,
+      output = if (is.null(output_dir)) files else file.path(output_dir, relative),
+      anon_id = anon[i], status = "pending", message = "", stringsAsFactors = FALSE))
+  }
+  loose <- list.files(dicom_dir, full.names = TRUE, all.files = TRUE, no.. = TRUE)
+  loose <- loose[!dir.exists(loose) & !loose %in% c(mapping_csv, report_csv)]
+  if (length(loose)) rows <- rbind(rows, data.frame(input = loose,
+    output = "", anon_id = "", status = "skipped",
+    message = "File is outside a patient folder.", stringsAsFactors = FALSE))
+  canonical_inputs <- vapply(rows$input, dicom_absolute_path, character(1))
+  outputs <- rows$output[nzchar(rows$output)]
+  canonical_outputs <- if (is.null(output_dir)) outputs else
+    vapply(outputs, dicom_separate_destination, character(1),
+           output_dir = output_dir, input_dir = dicom_dir)
+  if (any(c(canonical_inputs, canonical_outputs) %in% c(mapping_csv, report_csv))) {
+    cli::cli_abort("Mapping/report paths must not overwrite an input file.",
+                   class = "thoraximagR_error_input")
+  }
+  if (!is.null(output_dir) && !overwrite && any(file.exists(rows$output))) {
+    cli::cli_abort("An output DICOM file already exists; choose a new directory or overwrite = TRUE.",
+                   class = "thoraximagR_error_input")
+  }
+  if (!dry_run) {
+    if (is.null(output_dir)) {
+      cli::cli_alert_warning("This will modify DICOM files in-place. Ensure you have a backup!")
     }
+    dicom_atomic_csv(data.frame(original_id = basename(pats), anon_id = anon), mapping_csv)
+    dicom_atomic_csv(rows, report_csv)
   }
-  if (length(dicomdirs)) {
-    cli::cli_warn(c(
-      paste("{length(dicomdirs)} DICOMDIR file{?s} left unchanged:",
-            "DICOMDIR files hold patient names."),
-      "i" = "Delete DICOMDIR files and regenerate them after anonymisation.",
-      "x" = "{.path {utils::head(dicomdirs, 5)}}"
-    ), class = "thoraximagR_warning_dicom")
+  for (i in which(rows$status == "pending")) {
+    f <- rows$input[i]
+    if (toupper(basename(f)) == "DICOMDIR") {
+      rows$status[i] <- "skipped"
+      rows$message[i] <- "DICOMDIR retains patient names; delete and regenerate it."
+    } else {
+      error <- tryCatch({
+        actual <- normalizePath(f, winslash = "/", mustWork = TRUE)
+        if (!startsWith(actual, paste0(dicom_dir, "/"))) {
+          cli::cli_abort("Input symlink resolves outside the DICOM directory.",
+                         class = "thoraximagR_error_dicom")
+        }
+        if (!is.null(output_dir)) {
+          dicom_separate_destination(rows$output[i], output_dir, dicom_dir)
+        }
+        dicom_anonymize_file(f, rows$anon_id[i], rows$output[i], dry_run)
+        NULL
+      }, error = function(e) conditionMessage(e))
+      rows$status[i] <- if (is.null(error)) {
+        if (dry_run) "ready" else "completed"
+      } else "failed"
+      if (!is.null(error)) rows$message[i] <- error
+    }
+    if (!dry_run) dicom_atomic_csv(rows, report_csv)
   }
-  if (length(failed)) {
-    cli::cli_warn(c(
-      "{length(failed)} file{?s} could not be read and {?was/were} NOT anonymised.",
-      "i" = "Not DICOM, or big-endian/deflated: try {.code engine = \"pydicom\"}.",
-      "x" = "{.path {utils::head(failed, 5)}}"
-    ), class = "thoraximagR_warning_dicom")
-  }
-  utils::write.csv(data.frame(original_id = basename(pats), anon_id = anon),
-                   mapping_csv, row.names = FALSE)
-  cli::cli_alert_success(
-    "DICOM anonymisation complete. Mapping: {.path {mapping_csv}}"
-  )
-  0L
+  dicom_batch_result(rows, report, dry_run, mapping_csv)
 }
 
-dicom_anonymize_file <- function(file, anon_id) {
+dicom_batch_result <- function(rows, report, dry_run, mapping_csv) {
+  incomplete <- !rows$status %in% c("completed", "ready")
+  code <- if (any(incomplete)) 1L else 0L
+  if (code != 0L) {
+    cli::cli_warn(c("DICOM anonymisation incomplete: {sum(incomplete)} file{?s} failed or {?was/were} skipped.",
+      "i" = "Inspect the per-file receipt; these files were NOT anonymised."),
+      class = "thoraximagR_warning_dicom")
+  } else if (dry_run) {
+    cli::cli_alert_success("Dry run complete: {nrow(rows)} file{?s} validated; no files changed.")
+  } else {
+    cli::cli_alert_success("DICOM anonymisation complete. Mapping: {.path {mapping_csv}}")
+  }
+  if (!report) return(code)
+  attr(rows, "exit_code") <- code
+  rows
+}
+
+dicom_atomic_csv <- function(x, file) {
+  dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
+  tmp <- tempfile(".thoraximagr-", tmpdir = dirname(file), fileext = ".csv")
+  on.exit(unlink(tmp), add = TRUE)
+  file.create(tmp)
+  Sys.chmod(tmp, "0600")
+  utils::write.csv(x, tmp, row.names = FALSE, na = "")
+  if (!file.rename(tmp, file)) {
+    cli::cli_abort("Could not atomically replace {.path {file}}.",
+                   class = "thoraximagR_error_dicom")
+  }
+}
+
+dicom_anonymize_file <- function(file, anon_id, output = file, dry_run = FALSE) {
   p <- dicom_parse(file)
   b <- p$bytes
   body <- dicom_rewrite(b, p$meta_end + 1, length(b), p$explicit, anon_id,
                         top = TRUE)
-  writeBin(c(b[seq_len(p$meta_end)], body), file)
-  invisible(file)
+  if (!dry_run) {
+    dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
+    tmp <- tempfile(".thoraximagr-", tmpdir = dirname(output), fileext = ".dcm")
+    on.exit(unlink(tmp), add = TRUE)
+    file.create(tmp)
+    Sys.chmod(tmp, "0600")
+    writeBin(c(b[seq_len(p$meta_end)], body), tmp)
+    if (!file.rename(tmp, output)) {
+      cli::cli_abort("Could not atomically replace {.path {output}}.",
+                     class = "thoraximagR_error_dicom")
+    }
+  }
+  invisible(output)
 }
 
 # Rewrite the data set between byte positions `pos` and `end`: drop private
@@ -260,8 +400,15 @@ dicom_rewrite <- function(b, pos, end, explicit, anon_id, top = FALSE) {
   }
   while (pos + 7 <= end) {
     group <- dicom_u16(b, pos)
-    if (group == 0xFFFE) break
+    if (group == 0xFFFE) {
+      cli::cli_abort("Unexpected DICOM item delimiter in a data set.",
+                     class = "thoraximagR_error_dicom")
+    }
     el <- dicom_element(b, pos, explicit)
+    if (el$end > end) {
+      cli::cli_abort("DICOM element extends beyond its containing item.",
+                     class = "thoraximagR_error_dicom")
+    }
     pos <- el$end + 1
     elem <- dicom_u16(b, el$start + 2)
     if (!markers_done && (group > 0x0012L ||
@@ -285,42 +432,77 @@ dicom_rewrite <- function(b, pos, end, explicit, anon_id, top = FALSE) {
       add(b[el$start:el$end])
     }
   }
+  if (pos != end + 1) {
+    cli::cli_abort("Truncated DICOM item content.",
+                   class = "thoraximagR_error_dicom")
+  }
   if (!markers_done) add(dicom_anon_markers(explicit))
   unlist(out[seq_len(k)], use.names = FALSE)
 }
 
 # A sequence re-encoded with undefined lengths, each item rewritten.
 dicom_rewrite_sequence <- function(b, el, explicit, anon_id) {
-  ff <- as.raw(c(0xFF, 0xFF, 0xFF, 0xFF))
+  inside_explicit <- el$value_explicit
+  output_vr <- if (explicit && el$wire_vr == "UN") "UN" else "SQ"
+  ff <- rep(as.raw(255), 4)
   head <- c(b[el$start:(el$start + 3)],
-            if (explicit) c(charToRaw("SQ"), as.raw(c(0, 0))), ff)
+            if (explicit) c(charToRaw(output_vr), raw(2)), ff)
   items <- list()
   q <- el$value_start
-  last <- el$value_start + el$length - 1
-  while (q + 7 <= last) {
-    g <- dicom_u16(b, q)
+  last <- el$end
+  closed <- !el$undefined
+  while (q <= last) {
+    if (q + 7 > last || dicom_u16(b, q) != 0xFFFE) {
+      cli::cli_abort("Invalid or truncated DICOM sequence item.",
+                     class = "thoraximagR_error_dicom")
+    }
     e <- dicom_u16(b, q + 2)
     len <- dicom_u32(b, q + 4)
-    if (g != 0xFFFE || e == 0xE0DD) break
+    if (e == 0xE0DD && el$undefined && len == 0 && q + 7 == last) {
+      closed <- TRUE
+      q <- q + 8
+      break
+    }
+    if (e != 0xE000) {
+      cli::cli_abort("Unexpected tag inside a DICOM sequence.",
+                     class = "thoraximagR_error_dicom")
+    }
     if (len == dicom_undefined) {
       r <- q + 8
       repeat {
-        if (r + 7 > last + 8) break
-        if (dicom_u16(b, r) == 0xFFFE && dicom_u16(b, r + 2) == 0xE00D) break
-        r <- dicom_element(b, r, explicit)$end + 1
+        if (r + 7 > last) {
+          cli::cli_abort("DICOM item without delimiter.",
+                         class = "thoraximagR_error_dicom")
+        }
+        if (dicom_u16(b, r) == 0xFFFE) {
+          if (dicom_u16(b, r + 2) != 0xE00D || dicom_u32(b, r + 4) != 0) {
+            cli::cli_abort("Invalid DICOM item delimiter.",
+                           class = "thoraximagR_error_dicom")
+          }
+          break
+        }
+        r <- dicom_element(b, r, inside_explicit)$end + 1
       }
       content_end <- r - 1
       next_q <- r + 8
     } else {
       content_end <- q + 8 + len - 1
       next_q <- q + 8 + len
+      if (content_end > last) {
+        cli::cli_abort("DICOM item extends beyond its containing sequence.",
+                       class = "thoraximagR_error_dicom")
+      }
     }
     items[[length(items) + 1L]] <- c(
       as.raw(c(0xFE, 0xFF, 0x00, 0xE0)), ff,
-      dicom_rewrite(b, q + 8, content_end, explicit, anon_id),
+      dicom_rewrite(b, q + 8, content_end, inside_explicit, anon_id),
       as.raw(c(0xFE, 0xFF, 0x0D, 0xE0, 0, 0, 0, 0))
     )
     q <- next_q
+  }
+  if (!closed || q != last + 1) {
+    cli::cli_abort("DICOM sequence is not completely delimited.",
+                   class = "thoraximagR_error_dicom")
   }
   c(head, unlist(items, use.names = FALSE),
     as.raw(c(0xFE, 0xFF, 0xDD, 0xE0, 0, 0, 0, 0)))

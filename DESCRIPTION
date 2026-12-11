@@ -1,6 +1,6 @@
 Package: thoraximagR
 Title: Thoracic Injury Analysis: Chest CT Measures, Scores and Formulas
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("R.", "Heller", role = c("aut", "cre", "cph"),
                    email = "raban.heller@uni-ulm.de",
       comment = c(affiliation = "Ulm University"))
@@ -20,11 +20,15 @@ Description: Building blocks for the analysis of thoracic injuries in
     (2024) <doi:10.1164/rccm.202303-0558WS>), the blast lung injury
     classification of Pizov et al. (1999) <doi:10.1378/chest.115.1.165>,
     and the Injury Severity Score and New Injury Severity Score. Reads
-    NIfTI and DICOM in pure R, plots slices with injury masks, records
-    quality control and catalogues open chest imaging datasets. Synthetic
-    chest CT phantoms with known injuries let every example run without
+    NIfTI and DICOM in pure R, draws slices, projections, aeration maps,
+    rib fracture charts and 3D surfaces of injuries and thoracic anatomy,
+    with interactive viewers, records quality control and catalogues open
+    chest imaging datasets. Synthetic chest CT phantoms with known injuries
+    and a label map of real thoracic anatomy let every example run without
     external tools or patient data.
 License: MIT + file LICENSE
+Copyright: See inst/COPYRIGHTS for the anatomy example derived from
+    TotalSegmentator data (CC BY 4.0).
 URL: https://github.com/CTTIR/thoraximagR, https://cttir.github.io/thoraximagR/
 BugReports: https://github.com/CTTIR/thoraximagR/issues
 Encoding: UTF-8
@@ -35,15 +39,20 @@ Imports:
     cli (>= 3.0),
     dplyr (>= 1.1),
     ggplot2 (>= 3.4),
+    RANN (>= 2.6.1),
     readr,
     rlang (>= 1.0),
     RNifti (>= 1.5),
     tibble,
     viridisLite
 Suggests:
+    htmltools,
+    htmlwidgets,
     jsonlite,
     knitr,
     patchwork,
+    plotly,
+    rmarchingcubes,
     rmarkdown,
     testthat (>= 3.1.7),
     withr

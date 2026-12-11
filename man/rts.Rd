@@ -12,7 +12,7 @@ triss(
   iss_value,
   age,
   mechanism = "blunt",
-  coefficients = "mtos1990"
+  coefficients = "mtos1987"
 )
 }
 \arguments{
@@ -33,7 +33,7 @@ score. Default \code{FALSE}.}
 
 \item{mechanism}{Character. \code{"blunt"} or \code{"penetrating"}.}
 
-\item{coefficients}{\code{"mtos1990"}, \code{"revised1995"} or a named numeric
+\item{coefficients}{\code{"mtos1987"}, \code{"champion1990"}, \code{"revised1995"} or a named numeric
 vector with \code{b0}, \code{b1}, \code{b2}, \code{b3}.}
 }
 \value{
@@ -60,12 +60,16 @@ themselves.
 \code{triss()} gives the probability of survival of the TRISS method (Boyd et
 al. 1987), \eqn{P_s = 1 / (1 + e^{-b})} with
 \eqn{b = b_0 + b_1 \mathrm{RTS} + b_2 \mathrm{ISS} + b_3 \mathrm{AgeIndex}},
-where the age index is 1 from 55 years on. Two coefficient sets are
-built in: the MTOS 1990 set (\code{"mtos1990"}, default) and the revised 1995
-set (\code{"revised1995"}):\tabular{llllll}{
+where the age index is 1 from 55 years on. Coefficient sets are named
+explicitly: the early MTOS weights (\code{"mtos1987"}, default), Champion
+1990 (\code{"champion1990"}) and the revised 1995 set (\code{"revised1995"}).
+The former name \code{"mtos1990"} is a deprecated alias for the early weights;
+it does not select the distinct Champion 1990 coefficients.\tabular{llllll}{
    Set \tab Mechanism \tab b0 \tab b1 \tab b2 \tab b3 \cr
-   mtos1990 \tab blunt \tab -1.2470 \tab 0.9544 \tab -0.0768 \tab -1.9052 \cr
-   mtos1990 \tab penetrating \tab -0.6029 \tab 1.1430 \tab -0.1516 \tab -2.6676 \cr
+   mtos1987 \tab blunt \tab -1.2470 \tab 0.9544 \tab -0.0768 \tab -1.9052 \cr
+   mtos1987 \tab penetrating \tab -0.6029 \tab 1.1430 \tab -0.1516 \tab -2.6676 \cr
+   champion1990 \tab blunt \tab -1.3054 \tab 0.9756 \tab -0.0807 \tab -1.9829 \cr
+   champion1990 \tab penetrating \tab -1.8973 \tab 1.0069 \tab -0.0885 \tab -1.1422 \cr
    revised1995 \tab blunt \tab -0.4499 \tab 0.8085 \tab -0.0835 \tab -1.7430 \cr
    revised1995 \tab penetrating \tab -2.5355 \tab 0.9934 \tab -0.0651 \tab -1.1360 \cr
 }
@@ -91,4 +95,12 @@ of the Trauma Score. \emph{Journal of Trauma} 29(5):623-629.
 
 Boyd CR, Tolson MA, Copes WS (1987). Evaluating trauma care: the TRISS
 method. \emph{Journal of Trauma} 27(4):370-378.
+
+Champion HR, Copes WS, Sacco WJ, et al. (1990). The Major Trauma
+Outcome Study: establishing national norms for trauma care. \emph{Journal of
+Trauma} 30(11):1356-1365. (Coefficients \code{"champion1990"}.)
+
+Champion HR, Sacco WJ, Copes WS (1995). Injury severity scoring again.
+\emph{Journal of Trauma} 38(1):94-95. \doi{10.1097/00005373-199501000-00024}
+(Coefficients \code{"revised1995"}.)
 }

@@ -23,12 +23,15 @@ or array. \code{a} is the reference.}
 \item{tolerance_mm}{Numeric. Tolerance for \code{nsd}, in mm. Default 2.}
 
 \item{max_points}{Integer. Largest number of surface points per mask
-used for the distances. Default 20000.}
+used for the distances. Default 20000; \code{Inf} disables subsampling.}
 
 \item{pixdim}{Numeric vector of length 3 (mm), for plain arrays.}
 }
 \value{
-A one-row tibble with the columns described above.
+A one-row tibble with the columns described above, plus
+\code{surface_method}, \code{surface_approximate}, \code{surface_points_a/b} (used)
+and \code{surface_total_a/b} (available before subsampling). Empty-mask
+conventions apply to boundary metrics even when both masks are empty.
 }
 \description{
 Compares two lesion masks on the same grid, e.g. a tool's segmentation
@@ -42,7 +45,8 @@ boundary errors and small missed lesions:
 \item \code{dice} and \code{jaccard}: overlap of the two masks.
 \item \code{volume_a_ml}, \code{volume_b_ml}, \code{volume_diff_ml} (\code{b - a}) and
 \code{volume_diff_pct} (relative to \code{a}).
-\item \code{hd95_mm}: 95th percentile of the symmetric surface distances, and
+\item \code{hd95_mm}: type-7 95th percentile of the pooled directed surface
+distances, and
 \code{hd_mm}, the maximum (Hausdorff distance).
 \item \code{assd_mm}: average symmetric surface distance.
 \item \code{nsd}: normalised surface Dice, the share of surface points of either
@@ -51,9 +55,12 @@ mask that lie within \code{tolerance_mm} of the other mask's surface.
 
 Distances are measured in mm between the centres of surface voxels
 (voxels of the mask with a 6-neighbour outside it), in world space, so
-anisotropic and oblique voxels are handled. With more than \code{max_points}
-surface voxels in a mask, an evenly spaced subset is used, which keeps
-the boundary measures to within about a voxel on organ-sized masks.
+anisotropic, oblique and sheared voxels are handled. Every surface voxel
+has equal weight: these are voxel-centre metrics, not area-weighted
+surfel metrics. Distances use exact Euclidean nearest neighbours. With
+more than \code{max_points} surface voxels, an evenly spaced subset is used
+for each surface. The result then sets \code{surface_approximate = TRUE};
+no accuracy bound is implied. Use \code{max_points = Inf} for all points.
 When one mask is empty, the boundary measures are \code{NA} and Dice is 0 (1
 when both are empty).
 }

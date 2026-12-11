@@ -1,6 +1,6 @@
 #' Plot an Image Slice with an Optional Lesion Mask
 #'
-#' Draws one slice of a CT or MRI with ggplot2, optionally with a lesion
+#' Draws one slice of a CT with ggplot2, optionally with a lesion
 #' label map on top. CT is shown in a standard window: `"lung"` (width 1500,
 #' level -600 HU), `"mediastinum"` (width 350, level 40 HU) or `"bone"`
 #' (width 2800, level 600 HU). Images are shown in radiological convention: the
@@ -19,7 +19,7 @@
 #'   order with [reorient_ras()], so the patient's right is always on the
 #'   left of the picture; letters at the edges show the orientation.
 #' @param window Character. CT window: `"lung"`, `"mediastinum"`, `"bone"`,
-#'   or `"none"` for the full intensity range (e.g. MRI).
+#'   or `"none"` for the full intensity range.
 #' @param labels Tibble with `label` and `name` for the mask legend.
 #'   Default `thx_labels("thoraximagR")`.
 #' @param alpha Numeric. Opacity of the mask. Default 0.5.
@@ -38,13 +38,20 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
                        pixdim = NULL) {
   plane <- rlang::arg_match(plane)
   window <- rlang::arg_match(window)
-  img <- resolve_image(img, pixdim)
-  msk <- if (!is.null(mask)) reorient_ras(resolve_image(mask, pixdim %||% img$pixdim))
-  img <- reorient_ras(img)
-  if (!is.null(msk) && !identical(dim(msk$data), dim(img$data))) {
-    cli::cli_abort("{.arg mask} must have the dimensions of {.arg img}.",
-                   class = "thoraximagR_error_input")
+  check_labels(labels)
+  if (!is.numeric(alpha) || length(alpha) != 1L || !is.finite(alpha) || alpha < 0 || alpha > 1) {
+    cli::cli_abort("{.arg alpha} must be between zero and one.", class = "thoraximagR_error_input")
   }
+  img <- resolve_image(img, pixdim)
+  msk <- if (!is.null(mask)) reorient_ras(resolve_paired_image(mask, img))
+  if (!is.null(msk)) {
+    check_label_map(msk$data, "mask")
+    unknown <- setdiff(unique(as.vector(msk$data)), c(0, NA, labels$label))
+    if (length(unknown)) cli::cli_abort(
+      "Supply {.arg labels} covering every mask value; missing: {.val {unknown}}.",
+      class = "thoraximagR_error_input")
+  }
+  img <- reorient_ras(img)
   axis <- c(axial = 3L, coronal = 2L, sagittal = 1L)[[plane]]
   n_slices <- dim(img$data)[axis]
   if (is.null(slice)) {
@@ -54,7 +61,8 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
       (n_slices + 1L) %/% 2L
     }
   }
-  if (slice < 1 || slice > n_slices) {
+  if (!is.numeric(slice) || length(slice) != 1L || !is.finite(slice) ||
+      slice != floor(slice) || slice < 1 || slice > n_slices) {
     cli::cli_abort("{.arg slice} must be between 1 and {n_slices}.",
                    class = "thoraximagR_error_input")
   }
@@ -74,7 +82,7 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
       md$lesion <- factor(lab_names[as.character(md$value)],
                           levels = as.character(labels$name))
       p <- p +
-        ggnewscale_free_fill(md, alpha)
+        ggnewscale_free_fill(md, alpha, labels)
     }
   }
   p +
@@ -98,8 +106,15 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
 
 # Mask layer drawn with the lesion palette: a tile layer whose colour is set
 # per row, plus an invisible point layer that carries the legend.
-ggnewscale_free_fill <- function(md, alpha) {
-  pal <- pal_lesion()
+ggnewscale_free_fill <- function(md, alpha, labels) {
+  pal <- pal_lesion()[as.character(labels$name)]
+  fallback <- viridisLite::viridis(nrow(labels))
+  pal[is.na(pal)] <- fallback[is.na(pal)]
+  if ("colour" %in% names(labels)) {
+    given <- !is.na(labels$colour) & nzchar(labels$colour)
+    pal[given] <- labels$colour[given]
+  }
+  names(pal) <- as.character(labels$name)
   md$colour <- unname(pal[as.character(md$lesion)])
   md$colour[is.na(md$colour)] <- "#FFFFFF"
   list(
@@ -169,8 +184,8 @@ apply_window <- function(x, window) {
 #'
 #' A colour for each lesion class of [thx_labels()], chosen to be told
 #' apart on a grey CT and by readers with colour-vision deficiency
-#' (based on the Okabe-Ito palette). Also `lung` for lung masks and
-#' `resolved`, `stable` and `new` for follow-up comparisons.
+#' (based on the Okabe-Ito palette). Also `lung`, `right lung` and
+#' `left lung` for lung masks.
 #'
 #' @param ... Passed to [ggplot2::scale_colour_manual()] or
 #'   [ggplot2::scale_fill_manual()].
@@ -194,9 +209,8 @@ pal_lesion <- function() {
     "PM"           = "#0072B2",
     "SCE"          = "#009E73",
     "lung"         = "#999999",
-    "resolved"     = "#0072B2",
-    "stable"       = "#F0E442",
-    "new"          = "#D55E00"
+    "right lung"   = "#B8B8B8",
+    "left lung"    = "#7A7A7A"
   )
 }
 

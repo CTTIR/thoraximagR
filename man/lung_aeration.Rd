@@ -7,8 +7,9 @@
 lung_aeration(
   ct,
   lung_mask,
-  bands = c(-1000, -900, -500, -100, 100),
+  bands = c(-Inf, -900, -500, -100, 100),
   by_label = FALSE,
+  labels = thx_labels("lungs"),
   pixdim = NULL
 )
 }
@@ -16,35 +17,44 @@ lung_aeration(
 \item{ct}{CT image in HU: a \code{thx_image}, a NIfTI path, or an array (then
 \code{pixdim} is needed).}
 
-\item{lung_mask}{Lung mask on the same grid; every non-zero voxel counts
-as lung. With \code{by_label = TRUE} each label is reported separately
-(e.g. 1 = right, 2 = left lung).}
+\item{lung_mask}{Lung mask on the same physical grid (dimensions and
+voxel-to-world matrix) as \code{ct}; a plain array takes the grid of \code{ct}.
+Integer values; every non-zero voxel counts as lung. With
+\code{by_label = TRUE} each label is reported separately.}
 
-\item{bands}{Numeric vector of 5 increasing HU limits. Default
-\code{c(-1000, -900, -500, -100, 100)}.}
+\item{bands}{Numeric vector of 5 increasing HU limits; the first may be
+\code{-Inf}. Default \code{c(-Inf, -900, -500, -100, 100)}.}
 
 \item{by_label}{Logical. Report each label of \code{lung_mask} separately.
 Default \code{FALSE}.}
 
-\item{pixdim}{Numeric vector of length 3 (mm), for plain arrays.}
+\item{labels}{Tibble with \code{label} and \code{name} used to name the lungs with
+\code{by_label = TRUE}. Default \code{\link[=thx_labels]{thx_labels()}} scheme \code{"lungs"} (1 right,
+2 left).}
+
+\item{pixdim}{Numeric vector of length 3 (mm), for a plain array \code{ct}.}
 }
 \value{
-Tibble with one row per compartment (and label): \code{label},
+Tibble with one row per compartment (and lung): \code{label} (\code{NA}
+for both lungs together), \code{lung} (\code{"both"} or the label name),
 \code{compartment}, \code{hu_from}, \code{hu_to}, \code{volume_ml}, \code{percent} (of the lung
-volume), plus the attributes \code{lung_ml}, \code{gas_ml} and \code{tissue_g}.
-Voxels outside all bands (below -1000 or above +100 HU) are counted in
-the lung volume but in no compartment.
+volume), and the per-lung totals \code{lung_ml}, \code{gas_ml}, \code{tissue_g} and
+\code{outside_ml} (finite voxels outside the requested bands), \code{measured_ml}
+(finite CT values) and \code{missing_ml} (non-finite CT values). The
+denominator \code{lung_ml} includes every labelled voxel, including missing
+attenuation. Compartments, outside and missing volumes sum to lung volume.
 }
 \description{
 Splits the voxels inside a lung mask into the four aeration compartments
 of quantitative lung CT by their attenuation and reports the volume and
-share of each, plus the lung's total volume, gas volume and tissue mass.
+share of each, with the lung's total volume, gas volume and tissue mass.
 The default bands are the conventional ones of quantitative lung CT
-(Gattinoni et al. 2001): hyperinflated -1000 to -900 HU, normally aerated
--900 to -500 HU, poorly aerated -500 to -100 HU, non-aerated -100 to +100
-HU. Poorly and non-aerated lung after blunt chest trauma is the CT
-substrate of pulmonary contusion, together with atelectasis and
-aspiration, which attenuation alone cannot tell apart.
+(Gattinoni et al. 2001): hyperinflated up to -900 HU, normally aerated
+-900 to -500 HU, poorly aerated -500 to -100 HU, non-aerated -100 to
++100 HU. Voxels below -1000 HU (air and noise; CT air reads down to about
+-1024 HU) count as hyperinflated. Poorly and non-aerated lung after blunt
+chest trauma is the CT substrate of pulmonary contusion, together with
+atelectasis and aspiration, which attenuation alone cannot tell apart.
 }
 \details{
 Gas volume and tissue mass use the usual approximation that a voxel of
@@ -55,6 +65,7 @@ tissue of density 1 g/mL.
 ct <- thx_example("chest_trauma")
 lungs <- thx_example("chest_trauma", "lungs")
 lung_aeration(ct, lungs)
+lung_aeration(ct, lungs, by_label = TRUE)
 }
 \references{
 Gattinoni L, Caironi P, Pelosi P, Goodman LR (2001). What has

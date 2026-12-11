@@ -42,7 +42,8 @@ comparison with the volume measured from a mask (\code{\link[=lesion_volumes]{le
 the diameter of the hemithorax (Light, \emph{Pleural Diseases}).
 \item \code{ptx_size_bts()}: British Thoracic Society 2010 rule: large if the
 visible rim between lung margin and chest wall at the level of the
-hilum is at least 2 cm.
+hilum is greater than 2 cm. This is the historical 2010 size rule,
+not a current treatment recommendation.
 \item \code{ptx_size_accp()}: American College of Chest Physicians 2001 rule:
 large if the distance from the apex of the lung to the cupola is at
 least 3 cm.

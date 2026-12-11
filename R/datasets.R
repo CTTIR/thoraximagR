@@ -16,7 +16,7 @@
 #' dataset's page: the catalogue summarises it as of December 2026.
 #'
 #' @param modality Character or `NULL`. Keep datasets whose `modality`
-#'   contains this text (case-insensitive), e.g. `"CT"` or `"DTI"`.
+#'   contains this text (case-insensitive), e.g. `"CT"` or `"pneumothorax"`.
 #' @param open_only Logical. Keep only datasets that can be downloaded
 #'   without registration. Default `FALSE`.
 #' @return Tibble with columns `id`, `name`, `modality`, `n`, `labels`,

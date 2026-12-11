@@ -19,9 +19,15 @@
 #' (as nibabel and FSL do), derives the voxel size from that matrix, drops
 #' trailing dimensions of length 1 and pads 2D images to 3D. A true 4D
 #' image (several volumes) is refused unless `volume` picks one.
+#' Metre and micrometre spatial units, including affine translations, are
+#' converted to mm. For legacy files with unspecified units the default
+#' assumes mm and records `spatial_units_source = "unknown_assumed_mm"`;
+#' use `unknown_units = "error"` when that assumption is not justified.
 #'
 #' @param path Character. Path to a NIfTI file.
 #' @param volume Integer or `NULL`. For a 4D file, the volume to read.
+#' @param unknown_units Policy for a file with unspecified spatial units:
+#'   `"mm"` (compatible assumption) or `"error"` (strict input validation).
 #' @param x A numeric or integer array with 2 or 3 dimensions.
 #' @param pixdim Numeric vector of length 3. Voxel size in mm.
 #' @param affine 4 x 4 numeric matrix mapping 0-based voxel indices to
@@ -44,15 +50,29 @@ NULL
 
 #' @rdname thx_image
 #' @export
-read_image <- function(path, volume = NULL) {
+read_image <- function(path, volume = NULL, unknown_units = c("mm", "error")) {
   check_string(path)
+  unknown_units <- rlang::arg_match(unknown_units)
+  if (!is.null(volume) && (!is.numeric(volume) || length(volume) != 1L ||
+      !is.finite(volume) || volume < 1 || volume != floor(volume))) {
+    cli::cli_abort("{.arg volume} must be a positive integer.",
+                   class = "thoraximagR_error_input")
+  }
   if (!file.exists(path)) {
     cli::cli_abort("File not found: {.path {path}}",
                    class = "thoraximagR_error_input")
   }
   nii <- RNifti::readNifti(path)
-  affine <- unclass(RNifti::xform(nii, useQuaternionFirst = FALSE))
+  # xform() of the header: on a 2D image xform(nii) can return the data
+  affine <- unclass(RNifti::xform(RNifti::niftiHeader(nii), useQuaternionFirst = FALSE))
   attributes(affine) <- list(dim = c(4L, 4L))
+  spatial_unit <- bitwAnd(as.integer(RNifti::niftiHeader(nii)$xyzt_units), 7L)
+  if (!spatial_unit %in% 0:3 || (spatial_unit == 0L && unknown_units == "error")) {
+    cli::cli_abort("NIfTI spatial units are unspecified or unsupported.",
+                   class = "thoraximagR_error_input")
+  }
+  affine[1:3, ] <- affine[1:3, ] * c(1, 1000, 1, .001)[spatial_unit + 1L]
+  check_affine(affine)
   data <- as.array(nii)
   d <- dim(nii)
   attributes(data) <- list(dim = d)
@@ -73,16 +93,21 @@ read_image <- function(path, volume = NULL) {
         "i" = "Choose one volume with {.arg volume}."
       ), class = "thoraximagR_error_input")
     }
-  } else if (length(d) == 2L) {
-    dim(data) <- c(d, 1L)
+  } else if (length(d) < 3L) {
+    # RNifti drops trailing dimensions of extent 1 (single slices or rows)
+    dim(data) <- c(d, rep(1L, 3L - length(d)))
   }
-  new_thx_image(data, affine_pixdim(affine), affine, path)
+  out <- new_thx_image(data, affine_pixdim(affine), affine, path)
+  out$spatial_units_source <- c("unknown_assumed_mm", "metre", "mm", "micrometre")[spatial_unit + 1L]
+  out
 }
 
 #' @rdname thx_image
 #' @export
 as_thx_image <- function(x, pixdim = c(1, 1, 1), affine = NULL) {
   if (inherits(x, "thx_image")) {
+    check_pixdim(x$pixdim)
+    check_affine(x$affine)
     return(x)
   }
   if (!is.array(x) && !is.matrix(x)) {
@@ -91,7 +116,8 @@ as_thx_image <- function(x, pixdim = c(1, 1, 1), affine = NULL) {
   if (length(dim(x)) == 2L) {
     dim(x) <- c(dim(x), 1L)
   }
-  if (length(dim(x)) != 3L) {
+  if (length(dim(x)) != 3L || any(dim(x) < 1L) ||
+      !(is.numeric(x) || is.logical(x)) || is.complex(x)) {
     cli::cli_abort("{.arg x} must have 2 or 3 dimensions.",
                    class = "thoraximagR_error_input")
   }
@@ -122,7 +148,12 @@ write_image <- function(img, path) {
   img <- as_thx_image(img)
   check_string(path)
   nii <- RNifti::asNifti(img$data)
-  RNifti::pixdim(nii) <- img$pixdim
+  # RNifti drops trailing dimensions of extent 1, so set the voxel size in
+  # the header rather than with pixdim<-, which expects one per dimension.
+  hdr <- RNifti::niftiHeader(nii)
+  hdr$pixdim[2:4] <- img$pixdim
+  nii <- RNifti::asNifti(img$data, reference = hdr)
+  RNifti::pixunits(nii) <- "mm"
   RNifti::sform(nii) <- structure(img$affine, code = 2L)
   # A qform cannot hold shear (e.g. gantry tilt): set it only for a rigid
   # matrix with scaling, else leave it unset so the sform is used.
@@ -198,7 +229,7 @@ new_thx_image <- function(data, pixdim, affine, path) {
 resolve_image <- function(x, pixdim = NULL, arg = rlang::caller_arg(x),
                           call = rlang::caller_env()) {
   if (inherits(x, "thx_image")) {
-    return(x)
+    return(as_thx_image(x))
   }
   if (is.character(x) && length(x) == 1L) {
     return(read_image(x))
@@ -237,7 +268,7 @@ is_rigid_scaled <- function(affine, tol = 1e-4) {
 }
 
 check_pixdim <- function(pixdim, call = rlang::caller_env()) {
-  if (!is.numeric(pixdim) || length(pixdim) != 3L || anyNA(pixdim) ||
+  if (!is.numeric(pixdim) || length(pixdim) != 3L || any(!is.finite(pixdim)) ||
         any(pixdim <= 0)) {
     cli::cli_abort("{.arg pixdim} must be 3 positive numbers (mm).",
                    class = "thoraximagR_error_input", call = call)
@@ -246,12 +277,36 @@ check_pixdim <- function(pixdim, call = rlang::caller_env()) {
 }
 
 check_affine <- function(affine, call = rlang::caller_env()) {
-  if (!is.matrix(affine) || !all(dim(affine) == 4L) || anyNA(affine) ||
-        abs(det(affine)) < 1e-12) {
-    cli::cli_abort("{.arg affine} must be an invertible 4 x 4 matrix.",
+  if (!is.matrix(affine) || !is.numeric(affine) || !all(dim(affine) == 4L) ||
+      any(!is.finite(affine)) || !is.finite(det(affine)) || det(affine) == 0 ||
+      max(abs(affine[4, ] - c(0, 0, 0, 1))) > 1e-10) {
+    cli::cli_abort("{.arg affine} must be a finite invertible 4 x 4 affine matrix.",
                    class = "thoraximagR_error_input", call = call)
   }
   invisible(affine)
+}
+
+# Paired bare arrays inherit the reference coordinates. Images and paths
+# already carry coordinates and must match; this never resamples data.
+resolve_paired_image <- function(x, reference, arg = "mask") {
+  out <- if (is.array(x) || is.matrix(x)) {
+    as_thx_image(x, affine = reference$affine)
+  } else {
+    resolve_image(x, arg = arg)
+  }
+  assert_same_grid(reference, out, arg)
+  out
+}
+
+assert_same_grid <- function(reference, other, arg = "mask", tolerance = 1e-5) {
+  if (!identical(dim(reference$data), dim(other$data)) ||
+      max(abs(reference$affine - other$affine)) > tolerance) {
+    cli::cli_abort(c(
+      "{.arg {arg}} must have the same physical grid (dimensions and affine) as the reference image.",
+      "i" = "Resample explicitly; use nearest-neighbour interpolation for labels."
+    ), class = "thoraximagR_error_input")
+  }
+  invisible(other)
 }
 
 as_points <- function(p, call = rlang::caller_env()) {
@@ -330,5 +385,7 @@ reorient_ras <- function(img, pixdim = NULL) {
     new[1:3, k] <- col
   }
   new[1:3, 4] <- t0
-  new_thx_image(data, img$pixdim[perm], new, img$path)
+  out <- new_thx_image(data, affine_pixdim(new), new, img$path)
+  out$spatial_units_source <- img$spatial_units_source
+  out
 }

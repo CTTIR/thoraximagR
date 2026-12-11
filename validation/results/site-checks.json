@@ -1,0 +1,112 @@
+[
+  {
+    "page": "index.html",
+    "desktop": {
+      "title": "Thoracic Injury Analysis: Chest CT Measures, Scores and Formulas • thoraximagR",
+      "overflow": false,
+      "missingImages": [],
+      "missingAlt": 0,
+      "plotlyScenes": [],
+      "linkedCanvases": 0
+    },
+    "mobile": {
+      "title": "Thoracic Injury Analysis: Chest CT Measures, Scores and Formulas • thoraximagR",
+      "overflow": false,
+      "missingImages": [],
+      "missingAlt": 0,
+      "plotlyScenes": [],
+      "linkedCanvases": 0
+    },
+    "errors": [],
+    "failed": []
+  },
+  {
+    "page": "articles/quantitative-lung-ct.html",
+    "desktop": {
+      "title": "Quantitative lung CT: from a scan to a cohort • thoraximagR",
+      "overflow": false,
+      "missingImages": [],
+      "missingAlt": 0,
+      "plotlyScenes": [],
+      "linkedCanvases": 0
+    },
+    "mobile": {
+      "title": "Quantitative lung CT: from a scan to a cohort • thoraximagR",
+      "overflow": false,
+      "missingImages": [],
+      "missingAlt": 0,
+      "plotlyScenes": [],
+      "linkedCanvases": 0
+    },
+    "errors": [],
+    "failed": []
+  },
+  {
+    "page": "articles/open-data-validation.html",
+    "desktop": {
+      "title": "Open data: measurements, checks and limits • thoraximagR",
+      "overflow": false,
+      "missingImages": [],
+      "missingAlt": 0,
+      "plotlyScenes": [],
+      "linkedCanvases": 0
+    },
+    "mobile": {
+      "title": "Open data: measurements, checks and limits • thoraximagR",
+      "overflow": false,
+      "missingImages": [],
+      "missingAlt": 0,
+      "plotlyScenes": [],
+      "linkedCanvases": 0
+    },
+    "errors": [],
+    "failed": []
+  },
+  {
+    "page": "articles/three-d.html",
+    "desktop": {
+      "title": "3D and interactive figures • thoraximagR",
+      "overflow": false,
+      "missingImages": [],
+      "missingAlt": 0,
+      "plotlyScenes": [
+        {
+          "traces": 35,
+          "rendered": true
+        },
+        {
+          "traces": 8,
+          "rendered": true
+        },
+        {
+          "traces": 9,
+          "rendered": true
+        }
+      ],
+      "linkedCanvases": 4
+    },
+    "mobile": {
+      "title": "3D and interactive figures • thoraximagR",
+      "overflow": false,
+      "missingImages": [],
+      "missingAlt": 0,
+      "plotlyScenes": [
+        {
+          "traces": 35,
+          "rendered": true
+        },
+        {
+          "traces": 8,
+          "rendered": true
+        },
+        {
+          "traces": 9,
+          "rendered": true
+        }
+      ],
+      "linkedCanvases": 4
+    },
+    "errors": [],
+    "failed": []
+  }
+]

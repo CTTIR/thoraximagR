@@ -50,3 +50,17 @@ test_that("plot_slice() shows the patient's right on the left for LAS storage", 
   expect_true(any(vapply(txt, function(l) "label" %in% names(l) &&
                            all(c("R", "L", "A", "P") %in% l$label), logical(1))))
 })
+
+test_that("custom segmentation palettes are honoured and unidentified labels refused", {
+  ct <- as_thx_image(array(0, c(2, 2, 1)), pixdim = c(1, 1, 1))
+  m <- array(c(0L, 2L, 2L, 0L), c(2, 2, 1))
+  labels <- data.frame(label = 2L, name = "Pleural fluid", colour = "#FFBF47")
+  p <- plot_slice(ct, m, labels = labels)
+  expect_silent(b <- ggplot2::ggplot_build(p))
+  expect_true(all(b$data[[2]]$fill == "#FFBF47"))
+  labels$colour <- NULL
+  expect_silent(ggplot2::ggplot_build(plot_slice(ct, m, labels = labels)))
+  expect_error(plot_slice(ct, m, labels = data.frame(label = 1L, name = "lung")), "covering")
+  expect_error(plot_slice(ct, slice = 1.5), "slice")
+  expect_error(plot_slice(ct, alpha = 2), "alpha")
+})

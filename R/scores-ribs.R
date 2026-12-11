@@ -6,7 +6,7 @@
 #' and `ribscore()` computes the RibScore of Chapman et al. (2016): one point
 #' for each of six CT criteria, range 0-6:
 #'
-#' 1. six or more rib fractures,
+#' 1. six or more distinct fractured ribs (side and rib number),
 #' 2. bilateral rib fractures,
 #' 3. flail chest,
 #' 4. three or more bicortically displaced fractures,
@@ -21,15 +21,23 @@
 #' @param fractures Data frame with one row per fracture site and columns
 #'   `pat_id`, `side` (`"left"` / `"right"`), `rib` (1-12), `area`
 #'   (`"anterior"`, `"lateral"` or `"posterior"`) and, for `ribscore()`,
-#'   `displaced` (logical: bicortically displaced).
+#'   `displaced`: bicortically displaced, as logical, 0/1, yes/no, or the
+#'   CWIS categories of [cwis_displacement()] (only `"displaced"`, no
+#'   contact between the fragments, counts). Missing values in `pat_id`,
+#'   `side`, `rib` or `area` are an error; a missing `displaced` makes the
+#'   displacement criterion `NA` unless three displaced fractures are known
+#'   anyway.
 #' @param flail Optional. Named logical vector by `pat_id` with a clinical
 #'   flail chest; if `NULL` (default) the radiographic definition of
 #'   `flail_segment()` is used.
 #' @param patients Optional character vector of all patient IDs, so that
 #'   patients without fractures get a row with zeros.
 #' @return Tibble with one row per patient. `rib_summary()`: `pat_id`,
-#'   `n_fractures`, `n_ribs`, `bilateral`, `first_rib`, `all_areas`,
-#'   `n_displaced`. `flail_segment()`: `pat_id`, `flail_left`,
+#'   `n_fractures` (fracture sites), `n_ribs` (fractured ribs),
+#'   `n_ribs_left`, `n_ribs_right`, `n_segmental` (ribs broken in two or
+#'   more places), `bilateral`, `first_rib`, `all_areas`, `n_displaced`
+#'   (`NA` if any displacement is unknown) and `n_displaced_min` (the known
+#'   displaced fractures). `flail_segment()`: `pat_id`, `flail_left`,
 #'   `flail_right`, `flail`. `ribscore()`: `pat_id`, the six criteria
 #'   (logical) and `ribscore`.
 #' @references Chapman BC, Herbert B, Rodil M, et al. (2016). RibScore: a
@@ -50,18 +58,35 @@
 #' ribscore(fx)
 rib_summary <- function(fractures, patients = NULL) {
   fx <- check_fractures(fractures)
+  patients <- check_patient_ids(patients)
   ids <- union(patients, unique(fx$pat_id))
+  if (!length(ids)) return(tibble::tibble(pat_id = character(), n_fractures = integer(),
+    n_ribs = integer(), n_ribs_left = integer(), n_ribs_right = integer(),
+    n_segmental = integer(), bilateral = logical(), first_rib = logical(),
+    all_areas = logical(), n_displaced = integer(), n_displaced_min = integer()))
   rows <- lapply(ids, function(id) {
     d <- fx[fx$pat_id == id, , drop = FALSE]
+    per_rib <- table(paste(d$side, d$rib))
+    side_ribs <- function(sd) length(unique(d$rib[d$side == sd]))
+    n_disp <- if ("displaced" %in% names(d)) {
+      # unknown displacement only matters if it could change the count
+      if (anyNA(d$displaced)) NA_integer_ else sum(d$displaced)
+    } else {
+      NA_integer_
+    }
     tibble::tibble(
       pat_id = id,
       n_fractures = nrow(d),
       n_ribs = nrow(unique(d[, c("side", "rib")])),
+      n_ribs_left = side_ribs("left"),
+      n_ribs_right = side_ribs("right"),
+      n_segmental = sum(per_rib >= 2),
       bilateral = all(c("left", "right") %in% d$side),
       first_rib = any(d$rib == 1),
       all_areas = all(c("anterior", "lateral", "posterior") %in% d$area),
-      n_displaced = if ("displaced" %in% names(d)) {
-        sum(as.logical(d$displaced), na.rm = TRUE)
+      n_displaced = n_disp,
+      n_displaced_min = if ("displaced" %in% names(d)) {
+        sum(d$displaced, na.rm = TRUE)
       } else {
         NA_integer_
       }
@@ -74,7 +99,10 @@ rib_summary <- function(fractures, patients = NULL) {
 #' @export
 flail_segment <- function(fractures, patients = NULL) {
   fx <- check_fractures(fractures)
+  patients <- check_patient_ids(patients)
   ids <- union(patients, unique(fx$pat_id))
+  if (!length(ids)) return(tibble::tibble(pat_id = character(), flail_left = logical(),
+                                         flail_right = logical(), flail = logical()))
   side_flail <- function(d) {
     per_rib <- table(d$rib)
     multi <- sort(as.integer(names(per_rib)[per_rib >= 2]))
@@ -108,14 +136,18 @@ ribscore <- function(fractures, flail = NULL, patients = NULL) {
       cli::cli_abort("{.arg flail} must be named by {.field pat_id}.",
                      class = "thoraximagR_error_input")
     }
-    unname(as.logical(flail[s$pat_id]))
+    if (anyDuplicated(names(flail))) {
+      cli::cli_abort("{.arg flail} must have distinct patient names.",
+                     class = "thoraximagR_error_input")
+    }
+    unname(as_flag(flail[s$pat_id]))
   }
   out <- tibble::tibble(
     pat_id = s$pat_id,
-    six_or_more = s$n_fractures >= 6,
+    six_or_more = s$n_ribs >= 6,
     bilateral = s$bilateral,
     flail = fl,
-    three_displaced = s$n_displaced >= 3,
+    three_displaced = ifelse(s$n_displaced_min >= 3, TRUE, s$n_displaced >= 3),
     first_rib = s$first_rib,
     all_areas = s$all_areas
   )
@@ -137,13 +169,14 @@ ribscore <- function(fractures, flail = NULL, patients = NULL) {
 #' @param percent Numeric. Contusion volume in percent of lung volume.
 #' @return `contusion_grade_wagner()`: ordered factor `"I"`, `"II"`,
 #'   `"III"`. `contusion_severe_miller()`: logical.
-#' @references Wagner RB, Crawford WO Jr, Schimpf PP (1988). Classification
-#'   of parenchymal injuries of the lung. *Journal of Computed Tomography*
-#'   12(4):270-281. \doi{10.1016/0149-936X(88)90084-7}
+#' @references Wagner RB, Crawford WO, Schimpf PP, Jamieson PM, Rao KC
+#'   (1988). Quantitation and pattern of parenchymal lung injury in blunt
+#'   chest trauma: diagnostic and therapeutic implications. *Journal of
+#'   Computed Tomography* 12(4):270-281. \doi{10.1016/0149-936X(88)90084-7}
 #'
 #'   Miller PR, Croce MA, Bee TK, et al. (2001). ARDS after pulmonary
 #'   contusion: accurate measurement of contusion volume identifies high-risk
-#'   patients. *Journal of Trauma* 51(2):223-228.
+#'   patients. *Journal of Trauma* 51(2):223-230.
 #'   \doi{10.1097/00005373-200108000-00003}
 #' @export
 #' @examples
@@ -166,6 +199,16 @@ contusion_severe_miller <- function(percent) {
 
 # Internal ----------------------------------------------------------------
 
+check_patient_ids <- function(patients) {
+  if (is.null(patients)) return(NULL)
+  patients <- trimws(as.character(patients))
+  if (anyNA(patients) || any(!nzchar(patients))) {
+    cli::cli_abort("{.arg patients} must contain nonempty, nonmissing identifiers.",
+                   class = "thoraximagR_error_input")
+  }
+  unique(patients)
+}
+
 check_fractures <- function(fractures, call = rlang::caller_env()) {
   need <- c("pat_id", "side", "rib", "area")
   if (!is.data.frame(fractures) || !all(need %in% names(fractures))) {
@@ -173,8 +216,15 @@ check_fractures <- function(fractures, call = rlang::caller_env()) {
                    class = "thoraximagR_error_input", call = call)
   }
   fx <- fractures
-  fx$side <- tolower(as.character(fx$side))
-  fx$area <- tolower(as.character(fx$area))
+  has_na <- vapply(need, function(n) anyNA(fx[[n]]), logical(1))
+  if (any(has_na)) {
+    cli::cli_abort(c(
+      "{.arg fractures} has missing values in {.field {need[has_na]}}.",
+      "i" = "Every fracture site needs a patient, side, rib and area."
+    ), class = "thoraximagR_error_input", call = call)
+  }
+  fx$side <- tolower(trimws(as.character(fx$side)))
+  fx$area <- tolower(trimws(as.character(fx$area)))
   if (!all(fx$side %in% c("left", "right"))) {
     cli::cli_abort("{.field side} must be {.val left} or {.val right}.",
                    class = "thoraximagR_error_input", call = call)
@@ -187,7 +237,15 @@ check_fractures <- function(fractures, call = rlang::caller_env()) {
     cli::cli_abort("{.field rib} must be a whole number from 1 to 12.",
                    class = "thoraximagR_error_input", call = call)
   }
-  fx$pat_id <- as.character(fx$pat_id)
+  fx$pat_id <- trimws(as.character(fx$pat_id))
+  if (any(!nzchar(fx$pat_id))) {
+    cli::cli_abort("Patient identifiers must not be empty.",
+                   class = "thoraximagR_error_input", call = call)
+  }
+  fx$rib <- as.integer(fx$rib)
+  if ("displaced" %in% names(fx)) {
+    fx$displaced <- as_displaced(fx$displaced, arg = "displaced", call = call)
+  }
   fx
 }
 

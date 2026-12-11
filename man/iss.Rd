@@ -7,10 +7,11 @@
 \usage{
 iss(
   data,
-  regions = c("head_neck", "face", "chest", "abdomen", "extremities", "external")
+  regions = c("head_neck", "face", "chest", "abdomen", "extremities", "external"),
+  unknown = c("na", "ignore")
 )
 
-niss(data, injuries = names(data))
+niss(data, injuries = NULL, unknown = c("na", "ignore"))
 }
 \arguments{
 \item{data}{Data frame with one row per patient. For \code{iss()} it holds
@@ -21,11 +22,20 @@ with the severities of individual injuries (\code{NA} for unused slots).}
 \item{regions}{Character. The six region columns of \code{data} for \code{iss()}.
 Default \code{c("head_neck", "face", "chest", "abdomen", "extremities", "external")}.}
 
-\item{injuries}{Character. Injury columns for \code{niss()}. Default: all
-columns of \code{data}.}
+\item{unknown}{How to treat AIS 9 (severity unknown): \code{"na"} (default)
+gives \code{NA} for the patient, \code{"ignore"} scores the known injuries only,
+which can underestimate the score. A known AIS 6 always gives 75,
+including when another injury has unknown severity.}
+
+\item{injuries}{Character. Injury columns for \code{niss()}. Default \code{NULL}:
+all numeric columns of \code{data}, so an identifier column in text form is
+left out. Recognisable numeric identifier columns cause an error;
+explicitly select injury columns in clinical tables that contain other
+numeric variables. The function cannot infer the meaning of arbitrary names.}
 }
 \value{
-Integer vector, one value per row.
+Integer vector, one value per row. A row with no injury coded
+(all \code{NA}) gives \code{NA}, not 0.
 }
 \description{
 \code{iss()} computes the Injury Severity Score (Baker et al. 1974) from the
@@ -51,6 +61,7 @@ iss(pts)
 
 inj <- data.frame(a1 = c(4, 3), a2 = c(3, 3), a3 = c(2, 2), a4 = c(1, NA))
 niss(inj)
+niss(data.frame(id = c("A", "B"), inj))
 }
 \references{
 Baker SP, O'Neill B, Haddon W Jr, Long WB (1974). The injury

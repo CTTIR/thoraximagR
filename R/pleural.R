@@ -8,7 +8,8 @@
 #'   the diameter of the hemithorax (Light, *Pleural Diseases*).
 #' - `ptx_size_bts()`: British Thoracic Society 2010 rule: large if the
 #'   visible rim between lung margin and chest wall at the level of the
-#'   hilum is at least 2 cm.
+#'   hilum is greater than 2 cm. This is the historical 2010 size rule,
+#'   not a current treatment recommendation.
 #' - `ptx_size_accp()`: American College of Chest Physicians 2001 rule:
 #'   large if the distance from the apex of the lung to the cupola is at
 #'   least 3 cm.
@@ -54,7 +55,8 @@ ptx_light_index <- function(lung_diameter, hemithorax_diameter) {
   check_metric_inputs(lung_diameter = lung_diameter,
                       hemithorax_diameter = hemithorax_diameter)
   if (any(lung_diameter > hemithorax_diameter, na.rm = TRUE) ||
-      any(c(lung_diameter, hemithorax_diameter) < 0, na.rm = TRUE)) {
+      any(lung_diameter < 0, na.rm = TRUE) ||
+      any(hemithorax_diameter <= 0, na.rm = TRUE)) {
     cli::cli_abort("Diameters must be positive and the lung no larger than the hemithorax.",
                    class = "thoraximagR_error_input")
   }
@@ -65,13 +67,15 @@ ptx_light_index <- function(lung_diameter, hemithorax_diameter) {
 #' @export
 ptx_size_bts <- function(rim_cm) {
   check_metric_inputs(rim_cm = rim_cm)
-  size_factor(rim_cm >= 2)
+  check_nonnegative(rim_cm = rim_cm)
+  size_factor(rim_cm > 2)
 }
 
 #' @rdname ptx_light_index
 #' @export
 ptx_size_accp <- function(apex_cm) {
   check_metric_inputs(apex_cm = apex_cm)
+  check_nonnegative(apex_cm = apex_cm)
   size_factor(apex_cm >= 3)
 }
 

@@ -9,7 +9,8 @@ lesion_volumes(
   labels = thx_labels("thoraximagR"),
   pixdim = NULL,
   min_voxels = 1L,
-  connectivity = 26L
+  connectivity = 26L,
+  components = TRUE
 )
 }
 \arguments{
@@ -26,6 +27,10 @@ as lesions (their voxels still count towards the volume). Default 1.}
 
 \item{connectivity}{Integer. 26 (default), 18 or 6; see
 \code{\link[=label_components]{label_components()}}.}
+
+\item{components}{Logical. Count connected components (default \code{TRUE}).
+Set \code{FALSE} for fast volume-only cohort analysis; component columns
+are then \code{NA}, while voxel counts and volumes remain exact.}
 }
 \value{
 Tibble with one row per class: \code{label}, \code{name}, \code{n_voxels},

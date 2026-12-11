@@ -6,6 +6,20 @@ template:
 development:
   mode: auto
 
+articles:
+  - title: Get started
+    navbar: ~
+    contents:
+      - getting-started
+  - title: Topics
+    navbar: Topics
+    contents:
+      - rib-fractures
+      - clinical-scores
+      - quantitative-lung-ct
+      - articles/open-data-validation
+      - articles/three-d
+
 reference:
   - title: Images
     contents:
@@ -17,7 +31,11 @@ reference:
   - title: Lung CT
     contents:
       - lung_aeration
+      - lung_density
+      - thoracic_summary
+      - mask_area
       - contusion_percent
+      - lung_label_map
   - title: Injury volumes
     contents:
       - thx_labels
@@ -59,9 +77,19 @@ reference:
   - title: Plots
     contents:
       - plot_slice
+      - plot_projection
+      - plot_aeration_map
+      - plot_hu_histogram
+      - plot_rib_chart
       - plot_lesion_volumes
       - pal_lesion
       - theme_thx
+  - title: 3D and interactive
+    contents:
+      - injury_mesh
+      - plot_injury_3d
+      - view_3d
+      - view_thorax
   - title: Teaching and data
     contents:
       - thx_example
@@ -70,6 +98,7 @@ reference:
       - thx_cache_dir
   - title: Tools
     contents:
+      - totalseg_chest
       - check_tools
       - thx_python
   - title: Package

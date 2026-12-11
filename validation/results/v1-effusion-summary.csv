@@ -1,0 +1,21 @@
+"subset","measure","value"
+"all","effusions (sides)",326
+"all","median voxel volume (mL)",118
+"all","Mergo bias (mL)",599.6
+"all","Mergo lower LoA (mL)",-1601
+"all","Mergo upper LoA (mL)",2801
+"all","median ratio Mergo/voxel",2.245
+"all","Spearman Mergo vs voxel",0.9564
+">= 100 mL","effusions (sides)",178
+">= 100 mL","median voxel volume (mL)",304.3
+">= 100 mL","Mergo bias (mL)",1058
+">= 100 mL","Mergo lower LoA (mL)",-1601
+">= 100 mL","Mergo upper LoA (mL)",3717
+">= 100 mL","median ratio Mergo/voxel",2.676
+">= 100 mL","Spearman Mergo vs voxel",0.8672
+"all","cases",215
+"all","median fluid HU",4
+"all","IQR fluid HU low",-3.75
+"all","IQR fluid HU high",10
+"all","median lung volume (mL)",3621
+"all","median lung normally aerated (%)",81.11

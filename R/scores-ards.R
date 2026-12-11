@@ -21,6 +21,7 @@
 pf_ratio <- function(pao2, fio2, unit = c("mmHg", "kPa")) {
   unit <- rlang::arg_match(unit)
   check_metric_inputs(pao2 = pao2, fio2 = fio2)
+  check_nonnegative(pao2 = pao2)
   if (unit == "kPa") pao2 <- pao2 * 7.50062
   pao2 / as_fraction(fio2)
 }
@@ -29,6 +30,7 @@ pf_ratio <- function(pao2, fio2, unit = c("mmHg", "kPa")) {
 #' @export
 sf_ratio <- function(spo2, fio2) {
   check_metric_inputs(spo2 = spo2, fio2 = fio2)
+  check_spo2_percent(spo2)
   spo2 / as_fraction(fio2)
 }
 
@@ -46,25 +48,33 @@ sf_ratio <- function(spo2, fio2) {
 #' - `ards_global()`: Global definition (Matthay et al. 2024). Intubated
 #'   patients (PEEP >= 5): mild 200 < P/F <= 300 or 235 < S/F <= 315,
 #'   moderate 100 < P/F <= 200 or 148 < S/F <= 235, severe P/F <= 100 or
-#'   S/F <= 148. Non-intubated patients on high-flow oxygen (>= 30 L/min)
-#'   or non-invasive ventilation / CPAP (>= 5 cmH2O): P/F <= 300 or
-#'   S/F <= 315 without grading. In resource-limited settings S/F <= 315
-#'   alone, with no PEEP or flow minimum. S/F is used only when SpO2 is at
-#'   most 97 %. When P/F and S/F are both given, P/F decides.
+#'   S/F <= 148. Non-intubated patients on high-flow oxygen (>= 30 L/min,
+#'   `flow`) or non-invasive ventilation / CPAP (>= 5 cmH2O, `niv_cpap`):
+#'   P/F <= 300 or S/F <= 315, without grading; without that support the
+#'   result is `NA` (the definition does not apply), never `"none"`. In
+#'   resource-limited settings S/F <= 315 alone, with no support minimum.
+#'   S/F is used only when SpO2 is at most 97 %. When P/F and S/F are both
+#'   given, P/F decides.
 #'
 #' @param pf Numeric. PaO2/FiO2 in mmHg (see [pf_ratio()]).
-#' @param peep Numeric. PEEP or CPAP in cmH2O. For `ards_berlin()` values
-#'   below 5 give `NA` with a warning, because the definition does not
-#'   apply. Default `5`.
+#' @param peep Numeric. PEEP (or, for `ards_berlin()`, CPAP) in cmH2O, for
+#'   intubated patients. Values below 5 give `NA`, because the definitions
+#'   do not apply (`ards_berlin()` warns). Default `5`.
 #' @param sf Numeric. SpO2/FiO2 (see [sf_ratio()]). Optional.
 #' @param spo2 Numeric. SpO2 in percent; needed with `sf` to apply the
 #'   97 % rule.
-#' @param setting Character. `"intubated"` (default), `"non_intubated"`
-#'   or `"resource_limited"`.
-#' @param flow Numeric. High-flow oxygen in L/min (non-intubated only).
-#' @return Ordered factor. `ards_berlin()`: `"none"`, `"mild"`,
-#'   `"moderate"`, `"severe"`. `ards_global()`: the same levels for
-#'   intubated patients, `"none"` or `"ARDS"` otherwise.
+#' @param setting Character, one value or one per patient:
+#'   `"intubated"` (default), `"non_intubated"` or `"resource_limited"`.
+#' @param niv_cpap Numeric. Non-invasive ventilation or CPAP pressure
+#'   (EPAP/PEEP) in cmH2O, for non-intubated patients. Default `NA`.
+#' @param flow Numeric. High-flow nasal oxygen in L/min, for non-intubated
+#'   patients. Default `NA`.
+#' @return Factor. `ards_berlin()`: ordered, `"none"` < `"mild"` <
+#'   `"moderate"` < `"severe"`. `ards_global()`: levels `"none"`, `"mild"`,
+#'   `"moderate"`, `"severe"` (intubated) and `"ARDS"` (criteria met,
+#'   ungraded: non-intubated and resource-limited settings); not ordered,
+#'   because `"ARDS"` has no rank among the grades. `NA` where the
+#'   definition does not apply or an input is missing.
 #' @references ARDS Definition Task Force (2012). Acute respiratory distress
 #'   syndrome: the Berlin Definition. *JAMA* 307(23):2526-2533.
 #'   \doi{10.1001/jama.2012.5669}
@@ -78,8 +88,11 @@ sf_ratio <- function(spo2, fio2) {
 #' ards_berlin(pf = c(350, 250, 150, 80))
 #' ards_global(sf = c(300, 200, 120), spo2 = c(95, 93, 90))
 #' ards_global(pf = 250, setting = "non_intubated", flow = 40)
+#' ards_global(pf = c(250, 250), setting = c("intubated", "non_intubated"),
+#'             niv_cpap = c(NA, 8))
 ards_berlin <- function(pf, peep = 5) {
   check_metric_inputs(pf = pf, peep = peep)
+  check_nonnegative(pf = pf, peep = peep)
   n <- common_length(list(pf, peep))
   pf <- rep_len(pf, n)
   peep <- rep_len(peep, n)
@@ -98,36 +111,41 @@ ards_berlin <- function(pf, peep = 5) {
 #' @export
 ards_global <- function(pf = NA_real_, sf = NA_real_, spo2 = NA_real_,
                         peep = 5,
-                        setting = c("intubated", "non_intubated",
-                                    "resource_limited"),
-                        flow = NA_real_) {
-  setting <- rlang::arg_match(setting)
-  n <- common_length(list(pf, sf, spo2, peep, flow))
+                        setting = "intubated",
+                        niv_cpap = NA_real_, flow = NA_real_) {
+  check_metric_inputs(pf = pf, sf = sf, spo2 = spo2, peep = peep,
+                      niv_cpap = niv_cpap, flow = flow)
+  check_nonnegative(pf = pf, sf = sf, peep = peep, niv_cpap = niv_cpap,
+                    flow = flow)
+  check_spo2_percent(spo2)
+  allowed <- c("intubated", "non_intubated", "resource_limited")
+  if (!is.character(setting) || anyNA(setting) || !all(setting %in% allowed)) {
+    cli::cli_abort("{.arg setting} must be {.or {.val {allowed}}}.",
+                   class = "thoraximagR_error_input")
+  }
+  check_lengths(list(pf, sf, spo2, peep, niv_cpap, flow, setting))
+  n <- common_length(list(pf, sf, spo2, peep, niv_cpap, flow, setting))
   pf <- rep_len(as.numeric(pf), n)
   sf <- rep_len(as.numeric(sf), n)
   spo2 <- rep_len(as.numeric(spo2), n)
   peep <- rep_len(as.numeric(peep), n)
+  niv_cpap <- rep_len(as.numeric(niv_cpap), n)
   flow <- rep_len(as.numeric(flow), n)
+  setting <- rep_len(setting, n)
   # S/F counts only when SpO2 <= 97 %
-  sf_ok <- !is.na(sf) & !is.na(spo2) & spo2 <= 97
-  sf[!sf_ok] <- NA
-  if (setting == "intubated") {
-    by_pf <- cut_ards(pf, c(100, 200, 300))
-    by_sf <- cut_ards(sf, c(148, 235, 315))
-    out <- by_pf
-    out[is.na(by_pf)] <- by_sf[is.na(by_pf)]
-    out[!is.na(peep) & peep < 5] <- NA
-    return(out)
-  }
-  if (setting == "non_intubated") {
-    support <- (!is.na(flow) & flow >= 30) | (!is.na(peep) & peep >= 5)
-    crit <- ifelse(!is.na(pf), pf <= 300, ifelse(!is.na(sf), sf <= 315, NA))
-    crit[!support] <- NA
-  } else {
-    crit <- ifelse(!is.na(sf), sf <= 315, NA)
-  }
-  factor(ifelse(crit, "ARDS", "none"), levels = c("none", "ARDS"),
-         ordered = TRUE)
+  sf[!(!is.na(sf) & !is.na(spo2) & spo2 <= 97)] <- NA
+  by_pf <- as.character(cut_ards(pf, c(100, 200, 300)))
+  by_sf <- as.character(cut_ards(sf, c(148, 235, 315)))
+  graded <- ifelse(is.na(by_pf), by_sf, by_pf)
+  graded[is.na(peep) | peep < 5] <- NA
+  met <- ifelse(!is.na(pf), pf <= 300, sf <= 315)
+  support <- (!is.na(flow) & flow >= 30) | (!is.na(niv_cpap) & niv_cpap >= 5)
+  ungraded <- ifelse(met, "ARDS", "none")
+  ungraded[setting == "non_intubated" & !support] <- NA
+  rl <- ifelse(sf <= 315, "ARDS", "none")
+  out <- ifelse(setting == "intubated", graded,
+                ifelse(setting == "non_intubated", ungraded, rl))
+  factor(out, levels = c("none", "mild", "moderate", "severe", "ARDS"))
 }
 
 #' Blast Lung Injury Severity (Pizov Classification)
@@ -149,8 +167,10 @@ ards_global <- function(pf = NA_real_, sf = NA_real_, spo2 = NA_real_,
 #'
 #' @param pf Numeric. PaO2/FiO2 in mmHg.
 #' @param infiltrates Character or `NA`. `"localised"`, `"diffuse"`
-#'   (unilateral or bilateral) or `"bilateral_diffuse"`. Optional.
-#' @param bronchopleural_fistula Logical. Optional, default `FALSE`.
+#'   (unilateral or bilateral) or `"bilateral_diffuse"`. Optional;
+#'   `"localized"` is accepted.
+#' @param bronchopleural_fistula Logical, 0/1 or yes/no. Optional, default
+#'   `FALSE`.
 #' @return Ordered factor with levels `"mild"`, `"moderate"`, `"severe"`.
 #' @references Pizov R, Oppenheim-Eden A, Matot I, et al. (1999). Blast lung
 #'   injury from an explosion on a civilian bus. *Chest* 115(1):165-172.
@@ -162,10 +182,14 @@ ards_global <- function(pf = NA_real_, sf = NA_real_, spo2 = NA_real_,
 blast_lung_severity <- function(pf, infiltrates = NA_character_,
                                 bronchopleural_fistula = FALSE) {
   check_metric_inputs(pf = pf)
-  n <- common_length(list(pf, infiltrates, bronchopleural_fistula))
+  check_nonnegative(pf = pf)
+  bpf <- as_flag(bronchopleural_fistula)
+  check_lengths(list(pf, infiltrates, bpf))
+  n <- common_length(list(pf, infiltrates, bpf))
   pf <- rep_len(pf, n)
-  infiltrates <- rep_len(as.character(infiltrates), n)
-  bpf <- rep_len(as.logical(bronchopleural_fistula), n)
+  infiltrates <- tolower(trimws(rep_len(as.character(infiltrates), n)))
+  infiltrates[infiltrates %in% "localized"] <- "localised"
+  bpf <- rep_len(bpf, n)
   ok <- is.na(infiltrates) |
     infiltrates %in% c("localised", "diffuse", "bilateral_diffuse")
   if (!all(ok)) {

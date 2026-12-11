@@ -10,9 +10,13 @@ The mapping CSV should be stored in a SECURE location outside the project.
 Requires: pydicom (pip install pydicom)
 """
 
+import argparse
+from io import BytesIO
+import struct
 import csv
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 try:
@@ -48,7 +52,7 @@ REMOVE = [
 ]
 
 
-METHOD = "thoraximagR anonymize_dicom(): PS3.15 Basic Profile subset; dates, UIDs kept"
+METHOD = "thoraximagR PS3.15 subset; dates and UIDs retained"
 
 
 def _clean(ds, anon_id):
@@ -62,6 +66,9 @@ def _clean(ds, anon_id):
     if "PatientID" in ds:
         ds.PatientID = anon_id
     for elem in list(ds):
+        if elem.VR == "UN" and isinstance(elem.value, bytes) and \
+                elem.value.startswith(b"\xfe\xff\x00\xe0"):
+            raise ValueError("Unknown sequence encoding cannot be safely de-identified")
         if elem.tag.element == 0 and elem.tag.group != 2:
             del ds[elem.tag]          # group lengths
         elif elem.VR == "SQ":
@@ -69,67 +76,177 @@ def _clean(ds, anon_id):
                 _clean(item, anon_id)
 
 
-def anonymize_file(dcm_path, anon_id):
-    """Anonymize a single DICOM file."""
+def _validate_raw_elements(ds):
+    """Reject truncated defined lengths before permissive decoding hides them."""
+    for tag in list(ds.keys()):
+        raw = ds.get_item(tag)
+        if getattr(raw, "is_raw", False) and isinstance(raw.value, bytes):
+            if raw.length != 0xFFFFFFFF and raw.length != len(raw.value):
+                raise ValueError(f"Truncated value for {tag}")
+            vr = raw.VR
+            if vr is None:
+                try:
+                    vr = pydicom.datadict.dictionary_VR(tag)
+                except KeyError:
+                    vr = "UN"
+            if tag != 0x7FE00010 and (vr == "SQ" or
+                    (vr == "UN" and raw.value.startswith(b"\xfe\xff\x00\xe0"))):
+                implicit = raw.is_implicit_VR or vr == "UN"
+                little = raw.is_little_endian or vr == "UN"
+                _validate_sequence(raw.value, implicit, little)
+        elif getattr(raw, "VR", None) == "SQ":
+            for item in raw.value:
+                _validate_raw_elements(item)
+
+
+def _validate_sequence(value, implicit, little):
+    stream = BytesIO(value)
+    order = "<" if little else ">"
+    while stream.tell() < len(value):
+        head = stream.read(8)
+        if len(head) != 8:
+            raise ValueError("Truncated sequence item")
+        group, element, length = struct.unpack(order + "HHI", head)
+        if (group, element) == (0xFFFE, 0xE0DD) and length == 0:
+            if stream.tell() != len(value):
+                raise ValueError("Data after sequence delimiter")
+            return
+        if (group, element) != (0xFFFE, 0xE000):
+            raise ValueError("Invalid sequence item tag")
+        if length == 0xFFFFFFFF:
+            item = pydicom.filereader.read_dataset(stream, implicit, little)
+            if stream.tell() < 8 or value[stream.tell() - 8:stream.tell()] != \
+                    struct.pack(order + "HHI", 0xFFFE, 0xE00D, 0):
+                raise ValueError("Missing item delimiter")
+        else:
+            if length > len(value) - stream.tell():
+                raise ValueError("Item length extends beyond its containing sequence")
+            payload = stream.read(length)
+            inner = BytesIO(payload)
+            item = pydicom.filereader.read_dataset(inner, implicit, little, bytelength=length)
+            if inner.tell() != length:
+                raise ValueError("Item was not read completely")
+        _validate_raw_elements(item)
+
+
+def anonymize_file(dcm_path, anon_id, output=None, dry_run=False):
+    """Validate and rewrite one file, replacing it only after a complete save."""
     ds = pydicom.dcmread(dcm_path)
-    ds.remove_private_tags()          # recurses into sequences
+    _validate_raw_elements(ds)
+    ds.remove_private_tags()
     _clean(ds, anon_id)
     ds.PatientIdentityRemoved = "YES"
     ds.DeidentificationMethod = METHOD
-    ds.save_as(dcm_path)
+    if dry_run:
+        return
+    destination = Path(output or dcm_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=".thoraximagr-", suffix=".dcm",
+                                     dir=destination.parent)
+    os.close(fd)
+    try:
+        ds.save_as(temporary)
+        os.replace(temporary, destination)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def atomic_csv(path, columns, rows):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=".thoraximagr-", suffix=".csv", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=columns)
+            writer.writeheader()
+            writer.writerows(rows)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def main():
-    if len(sys.argv) < 3:
-        print(f"Usage: {sys.argv[0]} <dicom_root> <mapping_csv> [prefix]", file=sys.stderr)
-        sys.exit(1)
-
-    dicom_root = Path(sys.argv[1])
-    mapping_csv = Path(sys.argv[2])
-    prefix = sys.argv[3] if len(sys.argv) > 3 else "THX"
-
-    if not dicom_root.is_dir():
-        print(f"Error: Directory not found: {dicom_root}", file=sys.stderr)
-        sys.exit(1)
-
-    mapping_csv.parent.mkdir(parents=True, exist_ok=True)
-
-    id_mapping = {}
-    counter = 1
-
-    for pat_dir in sorted(dicom_root.iterdir()):
-        if not pat_dir.is_dir():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dicom_root", type=Path)
+    parser.add_argument("mapping_csv", type=Path)
+    parser.add_argument("prefix", nargs="?", default="THX")
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--overwrite", action="store_true")
+    args = parser.parse_args()
+    root = args.dicom_root.resolve()
+    mapping = args.mapping_csv.resolve()
+    receipt = args.report or Path(str(mapping) + ".files.csv")
+    receipt = receipt.resolve()
+    output = args.output_dir.resolve() if args.output_dir else None
+    if not root.is_dir():
+        parser.error(f"Directory not found: {root}")
+    if output and (output == root or output in root.parents or root in output.parents):
+        parser.error("Input and output DICOM directories must not overlap")
+    if mapping == receipt:
+        parser.error("Mapping and receipt must be different files")
+    if not args.prefix or any(c in args.prefix for c in "\r\n"):
+        parser.error("The ID prefix must be nonempty and contain no newline")
+    if not args.dry_run and not args.overwrite and (mapping.exists() or receipt.exists()):
+        parser.error("Mapping or report already exists; choose new paths or --overwrite")
+    columns = ["input", "output", "anon_id", "status", "message"]
+    rows = []
+    id_mapping = []
+    for index, pat in enumerate(sorted(p for p in root.iterdir() if p.is_dir()), 1):
+        anon_id = f"{args.prefix}{index:03d}"
+        id_mapping.append(dict(original_id=pat.name, anon_id=anon_id))
+        for path in sorted(p for p in pat.rglob("*") if p.is_file()):
+            destination = output / path.relative_to(root) if output else path
+            if output and (output not in destination.resolve().parents or
+                           root == destination.resolve() or root in destination.resolve().parents):
+                parser.error("An output path resolves outside the separate output directory or into the input tree")
+            if path.resolve() in (mapping, receipt) or destination.resolve() in (mapping, receipt):
+                parser.error("Mapping/report must not overwrite an input file")
+            if output and destination.exists() and not args.overwrite:
+                parser.error(f"Output file already exists: {destination}")
+            rows.append(dict(input=str(path), output=str(destination),
+                             anon_id=anon_id, status="pending", message=""))
+    for path in sorted(p for p in root.iterdir() if p.is_file()):
+        if path.resolve() not in (mapping, receipt):
+            rows.append(dict(input=str(path), output="", anon_id="", status="skipped",
+                             message="File is outside a patient folder."))
+    if not args.dry_run:
+        atomic_csv(mapping, ["original_id", "anon_id"], id_mapping)
+        atomic_csv(receipt, columns, rows)
+    for row in rows:
+        if row["status"] != "pending":
             continue
-
-        original_id = pat_dir.name
-        anon_id = f"{prefix}{counter:03d}"
-        id_mapping[original_id] = anon_id
-        counter += 1
-
-        print(f"Anonymizing {original_id} -> {anon_id}")
-
-        for root, _dirs, files in os.walk(str(pat_dir)):
-            for filename in files:
-                filepath = os.path.join(root, filename)
-                if filename.upper() == "DICOMDIR":
-                    print(f"  Warning: DICOMDIR left unchanged (holds patient names), "
-                          f"delete and regenerate: {filepath}", file=sys.stderr)
-                    continue
-                try:
-                    anonymize_file(filepath, anon_id)
-                except Exception as e:
-                    print(f"  Warning: Could not process {filepath}: {e}", file=sys.stderr)
-
-    with open(mapping_csv, "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["original_id", "anon_id"])
-        for orig, anon in id_mapping.items():
-            writer.writerow([orig, anon])
-
-    print(f"\nAnonymization complete. {len(id_mapping)} patients processed.")
-    print(f"ID mapping saved to: {mapping_csv}")
-    print("WARNING: Store the mapping file securely!")
+        path = Path(row["input"])
+        if path.name.upper() == "DICOMDIR":
+            row.update(status="skipped", message="DICOMDIR retains patient names; delete and regenerate it.")
+        else:
+            try:
+                if root not in path.resolve().parents:
+                    raise ValueError("Input symlink resolves outside the DICOM directory")
+                destination = Path(row["output"]).resolve()
+                if output and (output not in destination.parents or
+                               root == destination or root in destination.parents):
+                    raise ValueError("An output path resolves outside the separate output directory or into the input tree")
+                anonymize_file(path, row["anon_id"], row["output"], args.dry_run)
+                row["status"] = "ready" if args.dry_run else "completed"
+            except Exception as error:
+                row.update(status="failed", message=str(error))
+        if not args.dry_run:
+            atomic_csv(receipt, columns, rows)
+    # The wrapper supplies a temporary receipt during dry runs. No mapping
+    # or DICOM output is produced; the wrapper removes this temporary file.
+    if args.dry_run and args.report:
+        atomic_csv(receipt, columns, rows)
+    failed = sum(row["status"] not in ("completed", "ready") for row in rows)
+    if failed:
+        print(f"Anonymization incomplete: {failed} files failed or were skipped.", file=sys.stderr)
+        return 2
+    print(f"{'Dry run' if args.dry_run else 'Anonymization'} complete: {len(rows)} files.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

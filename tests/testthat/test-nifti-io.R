@@ -93,3 +93,15 @@ test_that("reorient_ras() keeps every voxel at its world position", {
   ras <- as_thx_image(x, pixdim = c(1, 1, 1))
   expect_identical(reorient_ras(ras), ras)
 })
+
+test_that("single slices and rows keep their grid through write and read", {
+  for (d in list(c(6, 1, 1), c(4, 4, 1), c(4, 4, 3))) {
+    img <- as_thx_image(array(1L, d), pixdim = c(2, 2, 3))
+    f <- withr::local_tempfile(fileext = ".nii.gz")
+    write_image(img, f)
+    back <- read_image(f)
+    expect_equal(dim(back$data), d)
+    expect_equal(back$pixdim, c(2, 2, 3))
+    expect_equal(back$affine, img$affine, ignore_attr = TRUE)
+  }
+})
