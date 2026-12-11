@@ -27,7 +27,10 @@ test_that("extract_dicom_metadata creates the output dir, returns the csv", {
       list(available = TRUE, version = "2", path = "py")
     }
   )
-  testthat::local_mocked_bindings(system2 = function(...) 0L, .package = "base")
+  testthat::local_mocked_bindings(system2 = function(...) {
+    writeLines("pat_id,session,dcm_path", out)
+    0L
+  }, .package = "base")
   res <- expect_invisible(extract_dicom_metadata(din, out, engine = "pydicom"))
   expect_equal(res, out)
   expect_true(dir.exists(dirname(out)))

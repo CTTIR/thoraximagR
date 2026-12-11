@@ -5,13 +5,13 @@ test_that("lesion_volumes() uses the voxel volume and counts components", {
   mask[20:24, 20:24, 6:7] <- 3L
   res <- lesion_volumes(mask, pixdim = c(1, 1, 2))
   expect_equal(nrow(res), 7L)
-  edh <- res[res$name == "PTX", ]
-  expect_equal(edh$volume_ml, 2)
-  expect_equal(edh$n_components, 1L)
-  iph <- res[res$name == "contusion", ]
-  expect_equal(iph$n_components, 2L)
-  expect_equal(iph$volume_ml, 100 * 2 / 1000)
-  expect_equal(iph$largest_ml, 50 * 2 / 1000)
+  ptx <- res[res$name == "PTX", ]
+  expect_equal(ptx$volume_ml, 2)
+  expect_equal(ptx$n_components, 1L)
+  cont <- res[res$name == "contusion", ]
+  expect_equal(cont$n_components, 2L)
+  expect_equal(cont$volume_ml, 100 * 2 / 1000)
+  expect_equal(cont$largest_ml, 50 * 2 / 1000)
 })
 
 test_that("absent classes have volume 0 and 0 components", {

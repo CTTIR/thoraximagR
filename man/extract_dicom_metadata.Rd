@@ -8,7 +8,9 @@ extract_dicom_metadata(
   dicom_dir,
   output_csv,
   engine = c("r", "pydicom"),
-  python = Sys.getenv("PYTHON_BIN", "python3")
+  python = Sys.getenv("PYTHON_BIN", "python3"),
+  granularity = c("session", "series"),
+  series_uid = NULL
 )
 }
 \arguments{
@@ -22,19 +24,29 @@ extract_dicom_metadata(
 
 \item{python}{Character. Python executable for \code{engine = "pydicom"}.
 Default uses \code{PYTHON_BIN} environment variable or \code{"python3"}.}
+
+\item{granularity}{Character. \code{"session"} (default) requires exactly one
+selected series per session. \code{"series"} writes a row for every series.}
+
+\item{series_uid}{Character vector or \code{NULL}. Select these exact
+SeriesInstanceUID values before checking session ambiguity. Unknown
+requested UIDs are errors; unselected sessions are omitted.}
 }
 \value{
 Character. Path to output CSV (invisible). The CSV has one row
-per session with the columns \code{pat_id}, \code{session}, \code{dcm_path},
+per selected series with the columns \code{pat_id}, \code{session}, \code{dcm_path},
 \code{study_date}, \code{modality}, \code{series_description}, \code{field_strength},
 \code{manufacturer}, \code{scanner_model}, \code{slice_thickness}, \code{pixel_spacing},
 \code{rows}, \code{columns}, \code{institution}, \code{kernel}, \code{gantry_tilt}, \code{kvp} and
-\code{contrast_agent}.
+\code{contrast_agent}, plus \code{study_instance_uid}, \code{series_instance_uid},
+\code{series_number}, \code{series_key}, \code{n_files}, \code{n_frames}, \code{multiframe},
+\code{metadata_scope}, \code{metadata_consistent} and \code{varying_fields}.
 }
 \description{
 Walks a DICOM directory tree and extracts key header fields (StudyDate,
-Modality, SeriesDescription, MagneticFieldStrength, etc.) from the first
-DICOM file per session. By default this is done in R with
+Modality, SeriesDescription, MagneticFieldStrength, etc.) from every
+DICOM series. A session with multiple series requires explicit selection.
+By default this is done in R with
 \code{\link[=read_dicom_header]{read_dicom_header()}}; \code{engine = "pydicom"} uses the bundled Python
 script and 'pydicom' instead, with the same result.
 }
@@ -44,6 +56,20 @@ The \code{pat_id} and \code{session} columns are taken from the folder names
 \code{\link[=convert_batch]{convert_batch()}} builds from the registry. The \code{PatientID} header,
 which may hold an identifying hospital number, is not exported.
 \code{modality} holds the DICOM code (\code{"MR"}, \code{"CT"}).
+
+Files are grouped by SeriesInstanceUID. A file without that UID
+remains a separate, explicitly named \verb{file:} group; it is never assumed
+to belong to another series. The representative header is the first
+file in byte-sorted path order within each series. \code{varying_fields}
+lists metadata columns that differ within it; inspect these before
+treating the representative values as series-wide constants.
+
+Only top-level fields are extracted. Enhanced multiframe objects are
+counted using NumberOfFrames, but shared/per-frame functional-group
+geometry is not flattened or interpreted. \code{metadata_scope} records
+\code{"top-level-only"} for every row and \code{multiframe} flags these objects.
+Unreadable candidate files are errors, so a failed scan cannot silently
+disappear from the inventory. DICOMDIR is excluded.
 }
 \examples{
 # The bundled DICOM files are synthetic 8 x 8 pixel slices of one

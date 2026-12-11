@@ -23,7 +23,7 @@ Adds one or more QC entries to a QC log.
 qc <- create_qc_log()
 entry <- tibble::tibble(
   pat_id = "THX001", session = "ses-01", rater = "RH",
-  date = Sys.Date(), seg_type = "sc", quality = "good", notes = ""
+  date = Sys.Date(), seg_type = "manual", quality = "good", notes = ""
 )
 qc <- update_qc_log(qc, entry)
 qc

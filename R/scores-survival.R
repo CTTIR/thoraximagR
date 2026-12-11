@@ -16,14 +16,18 @@
 #' `triss()` gives the probability of survival of the TRISS method (Boyd et
 #' al. 1987), \eqn{P_s = 1 / (1 + e^{-b})} with
 #' \eqn{b = b_0 + b_1 \mathrm{RTS} + b_2 \mathrm{ISS} + b_3 \mathrm{AgeIndex}},
-#' where the age index is 1 from 55 years on. Two coefficient sets are
-#' built in: the MTOS 1990 set (`"mtos1990"`, default) and the revised 1995
-#' set (`"revised1995"`):
+#' where the age index is 1 from 55 years on. Coefficient sets are named
+#' explicitly: the early MTOS weights (`"mtos1987"`, default), Champion
+#' 1990 (`"champion1990"`) and the revised 1995 set (`"revised1995"`).
+#' The former name `"mtos1990"` is a deprecated alias for the early weights;
+#' it does not select the distinct Champion 1990 coefficients.
 #'
 #' | Set | Mechanism | b0 | b1 | b2 | b3 |
 #' |---|---|---|---|---|---|
-#' | mtos1990 | blunt | -1.2470 | 0.9544 | -0.0768 | -1.9052 |
-#' | mtos1990 | penetrating | -0.6029 | 1.1430 | -0.1516 | -2.6676 |
+#' | mtos1987 | blunt | -1.2470 | 0.9544 | -0.0768 | -1.9052 |
+#' | mtos1987 | penetrating | -0.6029 | 1.1430 | -0.1516 | -2.6676 |
+#' | champion1990 | blunt | -1.3054 | 0.9756 | -0.0807 | -1.9829 |
+#' | champion1990 | penetrating | -1.8973 | 1.0069 | -0.0885 | -1.1422 |
 #' | revised1995 | blunt | -0.4499 | 0.8085 | -0.0835 | -1.7430 |
 #' | revised1995 | penetrating | -2.5355 | 0.9934 | -0.0651 | -1.1360 |
 #'
@@ -41,7 +45,7 @@
 #' @param iss_value Numeric. Injury Severity Score (see [iss()]).
 #' @param age Numeric. Age in years.
 #' @param mechanism Character. `"blunt"` or `"penetrating"`.
-#' @param coefficients `"mtos1990"`, `"revised1995"` or a named numeric
+#' @param coefficients `"mtos1987"`, `"champion1990"`, `"revised1995"` or a named numeric
 #'   vector with `b0`, `b1`, `b2`, `b3`.
 #' @return `rts()`: numeric vector (or a tibble of codes). `triss()`:
 #'   numeric vector of survival probabilities.
@@ -51,6 +55,14 @@
 #'
 #'   Boyd CR, Tolson MA, Copes WS (1987). Evaluating trauma care: the TRISS
 #'   method. *Journal of Trauma* 27(4):370-378.
+#'
+#'   Champion HR, Copes WS, Sacco WJ, et al. (1990). The Major Trauma
+#'   Outcome Study: establishing national norms for trauma care. *Journal of
+#'   Trauma* 30(11):1356-1365. (Coefficients `"champion1990"`.)
+#'
+#'   Champion HR, Sacco WJ, Copes WS (1995). Injury severity scoring again.
+#'   *Journal of Trauma* 38(1):94-95. \doi{10.1097/00005373-199501000-00024}
+#'   (Coefficients `"revised1995"`.)
 #' @export
 #' @examples
 #' r <- rts(gcs = c(15, 8), sbp = c(120, 70), rr = c(16, 32))
@@ -80,27 +92,42 @@ rts <- function(gcs, sbp, rr, coded = FALSE) {
 #' @rdname rts
 #' @export
 triss <- function(rts_value, iss_value, age, mechanism = "blunt",
-                  coefficients = "mtos1990") {
+                  coefficients = "mtos1987") {
   check_metric_inputs(rts_value = rts_value, iss_value = iss_value, age = age)
   check_nonnegative(rts_value = rts_value, iss_value = iss_value, age = age)
+  if (any(rts_value > 7.8409, na.rm = TRUE) || any(iss_value > 75, na.rm = TRUE)) {
+    cli::cli_abort(c(
+      "{.arg rts_value} must be at most 7.8408 and {.arg iss_value} at most 75.",
+      "i" = "Pass the weighted RTS from {.fn rts}, not the sum of coded values."
+    ), class = "thoraximagR_error_input")
+  }
   mechanism <- as_level(mechanism, c("blunt", "penetrating"))
   check_lengths(list(rts_value = rts_value, iss_value = iss_value, age = age,
                      mechanism = mechanism))
   sets <- list(
-    mtos1990 = list(blunt = c(-1.2470, 0.9544, -0.0768, -1.9052),
+    mtos1987 = list(blunt = c(-1.2470, 0.9544, -0.0768, -1.9052),
                     penetrating = c(-0.6029, 1.1430, -0.1516, -2.6676)),
+    champion1990 = list(blunt = c(-1.3054, 0.9756, -0.0807, -1.9829),
+                        penetrating = c(-1.8973, 1.0069, -0.0885, -1.1422)),
     revised1995 = list(blunt = c(-0.4499, 0.8085, -0.0835, -1.7430),
                        penetrating = c(-2.5355, 0.9934, -0.0651, -1.1360))
   )
   n <- common_length(list(rts_value, iss_value, age, mechanism))
+  if (!n) return(numeric())
   age <- rep_len(age, n); mechanism <- rep_len(mechanism, n)
   if (is.numeric(coefficients)) {
-    if (!setequal(names(coefficients), c("b0", "b1", "b2", "b3"))) {
+    if (length(coefficients) != 4L || any(!is.finite(coefficients)) ||
+        !setequal(names(coefficients), c("b0", "b1", "b2", "b3"))) {
       cli::cli_abort("{.arg coefficients} must be named {.val {c('b0', 'b1', 'b2', 'b3')}}.",
                      class = "thoraximagR_error_input")
     }
     b <- matrix(coefficients[c("b0", "b1", "b2", "b3")], n, 4, byrow = TRUE)
   } else {
+    if (identical(coefficients, "mtos1990")) {
+      cli::cli_warn("{.val mtos1990} is a deprecated name for early MTOS weights; use {.val mtos1987} or explicitly select {.val champion1990}.",
+                    class = "thoraximagR_warning_input")
+      coefficients <- "mtos1987"
+    }
     coefficients <- rlang::arg_match(coefficients, names(sets))
     mech <- ifelse(!is.na(age) & age < 15, "blunt", mechanism)
     b <- t(vapply(mech, function(m) {

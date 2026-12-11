@@ -35,7 +35,10 @@ the thoracic cavity; voxels outside it are set to 0 first.}
 \value{
 A \code{thx_image} with the cleaned label map. Its attribute
 \code{removed} is a tibble with, per label, the number of components and
-the volume removed.
+the volume removed. \code{volume_clipped_ml} records region-mask clipping;
+\code{volume_filtered_ml} and \code{components_removed} describe subsequent
+small-component filtering. \code{volume_removed_ml} is their sum, including
+labels removed entirely by clipping.
 }
 \description{
 Removes small connected parts of each label and, optionally, everything
@@ -50,7 +53,7 @@ choice and should be reported with the results.
 m <- array(0L, c(30, 30, 10))
 m[5:15, 5:15, 3:6] <- 3L          # a contusion
 m[25, 25, 8] <- 3L                # a speck
-m[20:21, 2:3, 2] <- 5L            # a small SAH focus
+m[20:21, 2:3, 2] <- 5L            # a small rib fracture focus
 out <- clean_lesion_mask(m, min_ml = c(contusion = 0.05), pixdim = c(1, 1, 1))
 attr(out, "removed")
 }

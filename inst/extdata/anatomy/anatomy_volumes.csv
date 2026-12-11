@@ -1,0 +1,39 @@
+label,name,volume_ml
+1,RUL,964.98
+2,RML,405.81
+3,RLL,1089.558
+4,LUL,1151.388
+5,LLL,1043.955
+6,heart,627.912
+7,aorta,184.113
+8,trachea,52.893
+9,sternum,67.932
+10,clavicle R,33.264
+11,clavicle L,31.131
+12,scapula R,138.078
+13,scapula L,136.242
+14,thoracic spine,388.962
+21,rib R1,8.532
+22,rib R2,13.797
+23,rib R3,15.903
+24,rib R4,19.035
+25,rib R5,23.301
+26,rib R6,23.382
+27,rib R7,26.028
+28,rib R8,23.463
+29,rib R9,21.006
+30,rib R10,17.901
+31,rib R11,13.797
+32,rib R12,8.883
+41,rib L1,9.315
+42,rib L2,12.852
+43,rib L3,16.011
+44,rib L4,19.386
+45,rib L5,21.276
+46,rib L6,23.544
+47,rib L7,26.487
+48,rib L8,26.514
+49,rib L9,18.819
+50,rib L10,17.604
+51,rib L11,13.392
+52,rib L12,7.695

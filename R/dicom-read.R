@@ -122,6 +122,10 @@ dicom_walk <- function(b, pos, explicit, only_group = NULL) {
     out[[k]] <- el
     pos <- el$end + 1
   }
+  if (is.null(only_group) && pos != n + 1) {
+    cli::cli_abort("Truncated DICOM element header.",
+                   class = "thoraximagR_error_dicom")
+  }
   out <- out[seq_len(k)]
   if (k == 0L) {
     return(data.frame(tag = character(), vr = character(), start = numeric(),
@@ -141,12 +145,25 @@ dicom_walk <- function(b, pos, explicit, only_group = NULL) {
 
 # One element at `pos`.
 dicom_element <- function(b, pos, explicit) {
+  if (pos < 1 || pos + 7 > length(b)) {
+    cli::cli_abort("Truncated DICOM element header.",
+                   class = "thoraximagR_error_dicom")
+  }
   group <- dicom_u16(b, pos)
   elem <- dicom_u16(b, pos + 2)
   tag <- sprintf("(%04X,%04X)", group, elem)
   if (explicit) {
     vr <- dicom_chars(b[pos + 4:5])
+    if (!vr %in% c(dicom_long_vr, dicom_text_vr, "AT", "US", "SS",
+                   "UL", "SL", "FL", "FD")) {
+      cli::cli_abort("Invalid DICOM value representation {vr}.",
+                     class = "thoraximagR_error_dicom")
+    }
     if (vr %in% dicom_long_vr) {
+      if (pos + 11 > length(b)) {
+        cli::cli_abort("Truncated DICOM element header.",
+                       class = "thoraximagR_error_dicom")
+      }
       len <- dicom_u32(b, pos + 8)
       vstart <- pos + 12
     } else {
@@ -159,11 +176,14 @@ dicom_element <- function(b, pos, explicit) {
     len <- dicom_u32(b, pos + 4)
     vstart <- pos + 8
   }
-  if (len == dicom_undefined) {
+  wire_vr <- vr
+  undefined <- len == dicom_undefined
+  value_explicit <- explicit && wire_vr != "UN"
+  if (undefined) {
     # A sequence stored as UN is encoded in implicit VR (PS3.5 6.2.2).
     end <- dicom_skip_undefined(b, vstart, explicit && vr != "UN")
     len <- end - vstart + 1
-    if (!explicit && vr == "UN") vr <- "SQ"
+    if (vr == "UN") vr <- "SQ"
   } else {
     end <- vstart + len - 1
     if (vr == "UN") {
@@ -176,8 +196,13 @@ dicom_element <- function(b, pos, explicit) {
     cli::cli_abort("DICOM element {tag} runs past the end of the file.",
                    class = "thoraximagR_error_dicom")
   }
+  # Even without a complete dictionary, an implicit-VR sequence is
+  # recognisable by its item header. Never retain it as opaque binary data.
+  if (vr == "UN" && len >= 8 && dicom_u16(b, vstart) == 0xFFFE &&
+      dicom_u16(b, vstart + 2) == 0xE000) vr <- "SQ"
   list(tag = tag, vr = vr, start = pos, end = end, value_start = vstart,
-       length = len)
+       length = len, undefined = undefined, wire_vr = wire_vr,
+       value_explicit = value_explicit)
 }
 
 # End position of a value of undefined length: a sequence of items (or

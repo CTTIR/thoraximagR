@@ -21,3 +21,9 @@ test_that("TRISS probability of survival", {
   expect_error(triss(7, 9, 30, coefficients = c(a = 1)),
                class = "thoraximagR_error_input")
 })
+
+test_that("triss() refuses values outside the RTS and ISS ranges (I6)", {
+  expect_error(triss(12, 25, 40), "7.8408", class = "thoraximagR_error_input")
+  expect_error(triss(7, 76, 40), class = "thoraximagR_error_input")
+  expect_no_error(triss(7.8408, 75, 40))
+})

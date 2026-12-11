@@ -9,7 +9,8 @@
 #' - `dice` and `jaccard`: overlap of the two masks.
 #' - `volume_a_ml`, `volume_b_ml`, `volume_diff_ml` (`b - a`) and
 #'   `volume_diff_pct` (relative to `a`).
-#' - `hd95_mm`: 95th percentile of the symmetric surface distances, and
+#' - `hd95_mm`: type-7 95th percentile of the pooled directed surface
+#'   distances, and
 #'   `hd_mm`, the maximum (Hausdorff distance).
 #' - `assd_mm`: average symmetric surface distance.
 #' - `nsd`: normalised surface Dice, the share of surface points of either
@@ -17,9 +18,12 @@
 #'
 #' Distances are measured in mm between the centres of surface voxels
 #' (voxels of the mask with a 6-neighbour outside it), in world space, so
-#' anisotropic and oblique voxels are handled. With more than `max_points`
-#' surface voxels in a mask, an evenly spaced subset is used, which keeps
-#' the boundary measures to within about a voxel on organ-sized masks.
+#' anisotropic, oblique and sheared voxels are handled. Every surface voxel
+#' has equal weight: these are voxel-centre metrics, not area-weighted
+#' surfel metrics. Distances use exact Euclidean nearest neighbours. With
+#' more than `max_points` surface voxels, an evenly spaced subset is used
+#' for each surface. The result then sets `surface_approximate = TRUE`;
+#' no accuracy bound is implied. Use `max_points = Inf` for all points.
 #' When one mask is empty, the boundary measures are `NA` and Dice is 0 (1
 #' when both are empty).
 #'
@@ -29,9 +33,12 @@
 #'   (default) compares all non-zero voxels.
 #' @param tolerance_mm Numeric. Tolerance for `nsd`, in mm. Default 2.
 #' @param max_points Integer. Largest number of surface points per mask
-#'   used for the distances. Default 20000.
+#'   used for the distances. Default 20000; `Inf` disables subsampling.
 #' @param pixdim Numeric vector of length 3 (mm), for plain arrays.
-#' @return A one-row tibble with the columns described above.
+#' @return A one-row tibble with the columns described above, plus
+#'   `surface_method`, `surface_approximate`, `surface_points_a/b` (used)
+#'   and `surface_total_a/b` (available before subsampling). Empty-mask
+#'   conventions apply to boundary metrics even when both masks are empty.
 #' @references Maier-Hein L, Reinke A, Godau P, et al. (2024). Metrics
 #'   Reloaded: recommendations for image analysis validation. *Nature
 #'   Methods* 21(2):195--212. \doi{10.1038/s41592-023-02151-z}
@@ -45,18 +52,22 @@
 segmentation_agreement <- function(a, b, label = NULL, tolerance_mm = 2,
                                    max_points = 20000L, pixdim = NULL) {
   ia <- resolve_image(a, pixdim)
-  ib <- resolve_image(b, pixdim %||% ia$pixdim)
-  if (!identical(dim(ia$data), dim(ib$data)) ||
-        !isTRUE(all.equal(ia$affine, ib$affine, tolerance = 1e-3,
-                          check.attributes = FALSE))) {
-    cli::cli_abort(c(
-      "{.arg a} and {.arg b} must be on the same grid.",
-      "i" = "Resample one mask onto the other first, e.g. with {.fn apply_transform}."
-    ), class = "thoraximagR_error_input")
-  }
+  ib <- resolve_paired_image(b, ia, arg = "b")
+  check_label_map(ia$data, "a")
+  check_label_map(ib$data, "b")
   if (!is.numeric(tolerance_mm) || length(tolerance_mm) != 1L ||
-        is.na(tolerance_mm) || tolerance_mm < 0) {
-    cli::cli_abort("{.arg tolerance_mm} must be one number >= 0.",
+        !is.finite(tolerance_mm) || tolerance_mm < 0) {
+    cli::cli_abort("{.arg tolerance_mm} must be one finite number >= 0.",
+                   class = "thoraximagR_error_input")
+  }
+  if (!is.numeric(max_points) || length(max_points) != 1L || is.na(max_points) ||
+        max_points < 1 || (is.finite(max_points) && max_points != floor(max_points))) {
+    cli::cli_abort("{.arg max_points} must be a positive whole number or Inf.",
+                   class = "thoraximagR_error_input")
+  }
+  if (!is.null(label) && (!is.numeric(label) || length(label) != 1L ||
+                         !is.finite(label) || label < 1 || label != floor(label))) {
+    cli::cli_abort("{.arg label} must be one positive whole number or NULL.",
                    class = "thoraximagR_error_input")
   }
   sel <- function(x) {
@@ -72,9 +83,9 @@ segmentation_agreement <- function(a, b, label = NULL, tolerance_mm = 2,
   dice <- if (na + nb == 0) 1 else 2 * inter / (na + nb)
   jac <- if (na + nb == 0) 1 else inter / (na + nb - inter)
 
+  sa <- surface_points(ma, ia, max_points)
+  sb <- surface_points(mb, ia, max_points)
   dist <- if (na > 0 && nb > 0) {
-    sa <- surface_points(ma, ia, max_points)
-    sb <- surface_points(mb, ia, max_points)
     dab <- surface_distance(sa, sb)
     dba <- surface_distance(sb, sa)
     all_d <- c(dab, dba)
@@ -91,7 +102,13 @@ segmentation_agreement <- function(a, b, label = NULL, tolerance_mm = 2,
     volume_diff_ml = (nb - na) * vox_ml,
     volume_diff_pct = if (na > 0) 100 * (nb - na) / na else NA_real_,
     hd95_mm = dist$hd95, hd_mm = dist$hd, assd_mm = dist$assd,
-    nsd = dist$nsd, tolerance_mm = tolerance_mm
+    nsd = dist$nsd, tolerance_mm = tolerance_mm,
+    surface_method = "unweighted_voxel_centres",
+    surface_approximate = nrow(sa) < attr(sa, "surface_total") ||
+      nrow(sb) < attr(sb, "surface_total"),
+    surface_points_a = nrow(sa), surface_points_b = nrow(sb),
+    surface_total_a = attr(sa, "surface_total"),
+    surface_total_b = attr(sb, "surface_total")
   )
 }
 
@@ -120,23 +137,20 @@ surface_points <- function(m, img, max_points) {
     inner <- inner & shift_and(ax, 1L) & shift_and(ax, -1L)
   }
   ijk <- which(m & !inner, arr.ind = TRUE)
-  if (nrow(ijk) > max_points) {
+  total <- nrow(ijk)
+  if (total > max_points) {
     ijk <- ijk[unique(round(seq(1, nrow(ijk), length.out = max_points))), ,
                drop = FALSE]
   }
-  t(img$affine[1:3, 1:3] %*% t(ijk - 1) + img$affine[1:3, 4])
+  points <- t(img$affine[1:3, 1:3] %*% t(ijk - 1) + img$affine[1:3, 4])
+  attr(points, "surface_total") <- total
+  points
 }
 
-# For each row of p, the distance (mm) to the nearest row of q. Chunked so
-# that memory stays bounded.
-surface_distance <- function(p, q, chunk = 2000L) {
-  qq <- rowSums(q^2)
-  out <- numeric(nrow(p))
-  for (s in seq(1L, nrow(p), by = chunk)) {
-    i <- s:min(nrow(p), s + chunk - 1L)
-    pc <- p[i, , drop = FALSE]
-    d2 <- outer(rowSums(pc^2), qq, "+") - 2 * pc %*% t(q)
-    out[i] <- sqrt(pmax(0, apply(d2, 1, min)))
-  }
-  out
+# Exact Euclidean nearest neighbours avoid allocating pairwise distance
+# matrices. Coordinates may come from any nonsingular affine.
+surface_distance <- function(p, q) {
+  if (!nrow(p)) return(numeric())
+  if (!nrow(q)) return(rep(NA_real_, nrow(p)))
+  unname(RANN::nn2(data = q, query = p, k = 1L, eps = 0)$nn.dists[, 1L])
 }

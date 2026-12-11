@@ -8,7 +8,7 @@ thx_datasets(modality = NULL, open_only = FALSE)
 }
 \arguments{
 \item{modality}{Character or \code{NULL}. Keep datasets whose \code{modality}
-contains this text (case-insensitive), e.g. \code{"CT"} or \code{"DTI"}.}
+contains this text (case-insensitive), e.g. \code{"CT"} or \code{"pneumothorax"}.}
 
 \item{open_only}{Logical. Keep only datasets that can be downloaded
 without registration. Default \code{FALSE}.}

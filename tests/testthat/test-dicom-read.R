@@ -77,22 +77,6 @@ test_that("non-DICOM and unsupported files give clear errors", {
   expect_error(read_dicom_header(big), class = "thoraximagR_error_dicom")
 })
 
-test_that("extract_dicom_metadata() works in R without Python", {
-  root <- system.file("extdata", "dicom", package = "thoraximagR")
-  csv <- file.path(withr::local_tempdir(), "meta.csv")
-  expect_invisible(suppressMessages(extract_dicom_metadata(root, csv)))
-  meta <- utils::read.csv(csv, stringsAsFactors = FALSE)
-  expect_equal(meta$pat_id, c("THX001", "THX001"))
-  expect_equal(meta$session, c("ses-01", "ses-02"))
-  expect_equal(meta$study_date, c("2024-01-20", "2024-03-15"))
-  expect_equal(meta$study_time[1], "12:00:00")
-  expect_equal(meta$modality, c("MR", "MR"))
-  expect_equal(meta$pixel_spacing[1], "1.0x1.0")
-  expect_equal(names(meta)[1:4], c("pat_id", "session", "dcm_path",
-                                   "study_date"))
-  expect_false(any(grepl("SYNTH-0001", readLines(csv))))
-})
-
 test_that("anonymize_dicom() works in R without Python", {
   for (explicit in c(TRUE, FALSE)) {
     root <- withr::local_tempdir()

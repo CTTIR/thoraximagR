@@ -1,0 +1,92 @@
+---
+title: "3D and interactive figures"
+---
+
+```{r, include = FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 6.5, dpi = 110, dev.args = list(bg = "#101927"))
+```
+
+```{r setup, message = FALSE}
+library(thoraximagR)
+```
+
+Masks become surfaces with `injury_mesh()`. Two methods are offered: the
+exact boundary of the labelled voxels (`"voxel"`, no dependency) and a
+smoothed isosurface (`"smooth"`, marching cubes with Taubin smoothing, via
+the 'rmarchingcubes' package) for anatomically shaped figures. Surfaces are
+in RAS world millimetres. They are pictures only: every volume reported
+alongside them is counted from the voxels.
+
+## Real thoracic anatomy
+
+```{r atlas, echo=FALSE, out.width="100%", fig.alt="Rendered real thoracic segmentation: bony thorax, lung lobes with central organs, and posterior oblique view."}
+knitr::include_graphics("../man/figures/anatomy-atlas.png")
+```
+
+The plate is rendered from the actual bundled masks using
+`data-raw/render_anatomy.R`. It adds soft lighting to the segmented surfaces;
+it does not generate anatomical detail. Source: TotalSegmentator v2,
+case s0511, Wasserthal et al. (2023), CC BY 4.0.
+
+`thx_example("thorax_anatomy")` is a label map of 38 structures of a real
+adult thorax, derived from the TotalSegmentator dataset (CC BY 4.0).
+
+```{r anatomy-static}
+anat <- thx_example("thorax_anatomy")
+labs <- thx_labels("anatomy")
+bones <- injury_mesh(anat, labs, select = c(9:14, 21:32, 41:52), method = "smooth")
+lobes <- injury_mesh(anat, labs, select = 1:5, method = "smooth", smooth = 15, step = 2)
+plot_injury_3d(bones, context = lobes, azimuth = 75, elevation = 12,
+               context_alpha = 0.22, legend = FALSE, title = "Bony thorax and lungs")
+```
+
+The same surfaces as a rotatable scene: drag to rotate, scroll to zoom,
+click a legend entry to hide a structure group.
+
+```{r anatomy-interactive, fig.height = 6}
+view_3d(bones, context = lobes, title = "Thorax", max_triangles = 40000)
+```
+
+```{r lobes}
+view_3d(injury_mesh(anat, labs, select = c(1:8), method = "smooth", step = 2),
+        title = "Lobes, heart, aorta and trachea", max_triangles = 30000)
+```
+
+## Injuries of the trauma phantom
+
+```{r phantom-static}
+mask <- thx_example("chest_trauma", "mask")
+lungs <- thx_example("chest_trauma", "lungs")
+inj <- injury_mesh(mask, method = "smooth")
+lung_mesh <- injury_mesh(lungs, labels = thx_labels("lungs"), method = "smooth")
+plot_injury_3d(inj, context = lung_mesh, azimuth = 60, elevation = 15)
+```
+
+From the patient's left the rib fractures, the contusion behind them and
+the subcutaneous emphysema line up:
+
+```{r phantom-left}
+plot_injury_3d(inj, context = lung_mesh, azimuth = 180, elevation = 5,
+               legend = FALSE, title = "Seen from the left")
+```
+
+```{r phantom-interactive}
+view_3d(inj, context = lung_mesh, context_opacity = 0.12, max_triangles = 30000)
+```
+
+## Linked slices and surfaces offline
+
+`view_thorax()` packs the CT, the labels and the exact voxel surface into
+one self-contained widget: three linked planes with window controls and a
+rotatable surface. Nothing is uploaded; the page works offline.
+
+```{r viewer}
+view_thorax(thx_example("chest_trauma"), mask)
+```
+
+## Saving figures
+
+Static views are ggplot objects (`ggplot2::ggsave()`); interactive views are
+htmlwidgets (`htmlwidgets::saveWidget()`).

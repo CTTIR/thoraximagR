@@ -43,6 +43,6 @@ chest_trauma_score(age = c(30, 70), n_rib_fractures = c(2, 6),
 \references{
 Pressley CM, Fry WR, Philp AS, Berry SD, Smith RS (2012).
 Predicting outcome of patients with chest wall injury. \emph{American
-Journal of Surgery} 204(6):910-913.
+Journal of Surgery} 204(6):910-914.
 \doi{10.1016/j.amjsurg.2012.05.015}
 }

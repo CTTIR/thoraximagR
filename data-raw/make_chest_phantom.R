@@ -87,16 +87,19 @@ build <- function(trauma) {
     hu[htx] <- 45
     mask[htx] <- 2L
     ll <- ll & !htx
-    # 3 left lower lobe contusion (ground glass to consolidation).
-    cont <- ellz(-70, -15, -40, 50, 52, 85) <= 1 & ll
-    hu[cont] <- -250
+    # 3 left lower lobe contusion: consolidated (non-aerated, about +40 HU)
+    # at its core, ground glass (poorly aerated, about -420 HU) at its rim.
+    ez <- ellz(-70, -15, -40, 50, 52, 85)
+    cont <- ez <= 1 & ll
+    hu[cont] <- 40 - 460 * sqrt(ez[cont])
     mask[cont] <- 3L
     # 4 laceration: an air-filled cavity inside the contusion.
     lac <- ellz(-70, -14, -45, 9, 9, 13) <= 1 & ll
     hu[lac] <- -950
     mask[lac] <- 4L
     # 5 rib fractures: ribs 5, 6, 7 on the left, each broken laterally
-    # (displaced) and anteriorly (undisplaced): a flail segment.
+    # (displaced) and anteriorly (undisplaced): a flail segment; and an
+    # undisplaced posterior fracture of right rib 9 (bilateral fractures).
     fractures <- list()
     for (rb in 5:7) {
       zr <- rib_levels$z[rib_levels$rib == rb]
@@ -114,6 +117,13 @@ build <- function(trauma) {
         )
       }
     }
+    gap <- rib_mask == 9 & x > 60 & x < 85 & y < -50
+    hu[gap] <- 40
+    mask[gap] <- 5L
+    fractures[[length(fractures) + 1L]] <- tibble::tibble(
+      pat_id = "chest_trauma", side = "right", rib = 9, area = "posterior",
+      displaced = FALSE
+    )
     fractures <- dplyr::bind_rows(fractures)
     # 6 pneumomediastinum: small air collections anterior to the heart.
     pm <- ellz(5, 70, 30, 8, 6, 15) <= 1 & cavity & !lr & !ll

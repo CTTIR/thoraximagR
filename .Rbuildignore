@@ -19,3 +19,4 @@
 ^repo\.yml$
 ^doc$
 ^Meta$
+^vignettes/articles$

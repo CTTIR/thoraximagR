@@ -12,31 +12,39 @@ ards_global(
   sf = NA_real_,
   spo2 = NA_real_,
   peep = 5,
-  setting = c("intubated", "non_intubated", "resource_limited"),
+  setting = "intubated",
+  niv_cpap = NA_real_,
   flow = NA_real_
 )
 }
 \arguments{
 \item{pf}{Numeric. PaO2/FiO2 in mmHg (see \code{\link[=pf_ratio]{pf_ratio()}}).}
 
-\item{peep}{Numeric. PEEP or CPAP in cmH2O. For \code{ards_berlin()} values
-below 5 give \code{NA} with a warning, because the definition does not
-apply. Default \code{5}.}
+\item{peep}{Numeric. PEEP (or, for \code{ards_berlin()}, CPAP) in cmH2O, for
+intubated patients. Values below 5 give \code{NA}, because the definitions
+do not apply (\code{ards_berlin()} warns). Default \code{5}.}
 
 \item{sf}{Numeric. SpO2/FiO2 (see \code{\link[=sf_ratio]{sf_ratio()}}). Optional.}
 
 \item{spo2}{Numeric. SpO2 in percent; needed with \code{sf} to apply the
 97 \% rule.}
 
-\item{setting}{Character. \code{"intubated"} (default), \code{"non_intubated"}
-or \code{"resource_limited"}.}
+\item{setting}{Character, one value or one per patient:
+\code{"intubated"} (default), \code{"non_intubated"} or \code{"resource_limited"}.}
 
-\item{flow}{Numeric. High-flow oxygen in L/min (non-intubated only).}
+\item{niv_cpap}{Numeric. Non-invasive ventilation or CPAP pressure
+(EPAP/PEEP) in cmH2O, for non-intubated patients. Default \code{NA}.}
+
+\item{flow}{Numeric. High-flow nasal oxygen in L/min, for non-intubated
+patients. Default \code{NA}.}
 }
 \value{
-Ordered factor. \code{ards_berlin()}: \code{"none"}, \code{"mild"},
-\code{"moderate"}, \code{"severe"}. \code{ards_global()}: the same levels for
-intubated patients, \code{"none"} or \code{"ARDS"} otherwise.
+Factor. \code{ards_berlin()}: ordered, \code{"none"} < \code{"mild"} <
+\code{"moderate"} < \code{"severe"}. \code{ards_global()}: levels \code{"none"}, \code{"mild"},
+\code{"moderate"}, \code{"severe"} (intubated) and \code{"ARDS"} (criteria met,
+ungraded: non-intubated and resource-limited settings); not ordered,
+because \code{"ARDS"} has no rank among the grades. \code{NA} where the
+definition does not apply or an input is missing.
 }
 \description{
 Severity grades of the acute respiratory distress syndrome from the
@@ -53,17 +61,21 @@ moderate 100 < P/F <= 200, severe P/F <= 100.
 \item \code{ards_global()}: Global definition (Matthay et al. 2024). Intubated
 patients (PEEP >= 5): mild 200 < P/F <= 300 or 235 < S/F <= 315,
 moderate 100 < P/F <= 200 or 148 < S/F <= 235, severe P/F <= 100 or
-S/F <= 148. Non-intubated patients on high-flow oxygen (>= 30 L/min)
-or non-invasive ventilation / CPAP (>= 5 cmH2O): P/F <= 300 or
-S/F <= 315 without grading. In resource-limited settings S/F <= 315
-alone, with no PEEP or flow minimum. S/F is used only when SpO2 is at
-most 97 \%. When P/F and S/F are both given, P/F decides.
+S/F <= 148. Non-intubated patients on high-flow oxygen (>= 30 L/min,
+\code{flow}) or non-invasive ventilation / CPAP (>= 5 cmH2O, \code{niv_cpap}):
+P/F <= 300 or S/F <= 315, without grading; without that support the
+result is \code{NA} (the definition does not apply), never \code{"none"}. In
+resource-limited settings S/F <= 315 alone, with no support minimum.
+S/F is used only when SpO2 is at most 97 \%. When P/F and S/F are both
+given, P/F decides.
 }
 }
 \examples{
 ards_berlin(pf = c(350, 250, 150, 80))
 ards_global(sf = c(300, 200, 120), spo2 = c(95, 93, 90))
 ards_global(pf = 250, setting = "non_intubated", flow = 40)
+ards_global(pf = c(250, 250), setting = c("intubated", "non_intubated"),
+            niv_cpap = c(NA, 8))
 }
 \references{
 ARDS Definition Task Force (2012). Acute respiratory distress

@@ -1,6 +1,43 @@
-thoraximagR contains no third-party data.
+Third-party data in thoraximagR
+
+inst/extdata/anatomy/thorax_anatomy.nii.gz and anatomy_volumes.csv are
+derived from case s0511 of the TotalSegmentator v2 small subset:
+
+  Wasserthal J, Breit HC, Meyer MT, et al. (2023). TotalSegmentator:
+  robust segmentation of 104 anatomic structures in CT images. Radiology:
+  Artificial Intelligence 5(5):e230024. doi:10.1148/ryai.230024
+  Data: doi:10.5281/zenodo.10047263, licensed under the Creative Commons
+  Attribution 4.0 International licence (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+
+Changes: only the segmentation masks are used (no CT intensities); 49
+masks were merged into one label map, resampled from 1.5 mm to 3 mm by
+nearest neighbour, cropped to the thorax and reoriented to RAS
+(data-raw/make_thorax_anatomy.R). The derived files are distributed under
+the same CC BY 4.0 licence.
+
+Everything else
 
 The example phantoms in inst/extdata/phantom/ are drawn from geometric
 shapes by data-raw/make_chest_phantom.R and are covered by the package's
 MIT licence. The synthetic DICOM files in inst/extdata/dicom/ were written
 by data-raw/make_example_dicom.py and contain no data of a real person.
+
+Derived figures
+
+man/figures/anatomy-*.png render the bundled TotalSegmentator anatomy
+credited above. The rendered surfaces are smoothed for display only.
+
+man/figures/real-effusion.png and effusion-cohort.png derive from:
+  Wasserthal J (2026). Training dataset for TotalSegmentator task
+  "pleural_pericard_effusion". doi:10.5281/zenodo.20272295.
+  The Zenodo record specifies CC BY 4.0. Its internal dataset.json instead
+  says Apache 2.0; this discrepancy is documented in validation/README.md.
+  Changes: selected CT slices with colour overlays; smoothed segmentation
+  surfaces; aggregate descriptive plots. No source pixels or labels were
+  altered for measurement. Case selection is recorded in validation/results.
+
+The figure man/figures/radiograph-masks.png derives from PTX-498,
+https://doi.org/10.5281/zenodo.8266529, CC BY 4.0. Original PNG images
+and corresponding masks are shown with a cyan overlay; orientation is
+preserved. Selection is recorded in radiograph-figure-provenance.csv.

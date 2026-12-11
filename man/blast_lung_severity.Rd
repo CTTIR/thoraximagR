@@ -14,9 +14,11 @@ blast_lung_severity(
 \item{pf}{Numeric. PaO2/FiO2 in mmHg.}
 
 \item{infiltrates}{Character or \code{NA}. \code{"localised"}, \code{"diffuse"}
-(unilateral or bilateral) or \code{"bilateral_diffuse"}. Optional.}
+(unilateral or bilateral) or \code{"bilateral_diffuse"}. Optional;
+\code{"localized"} is accepted.}
 
-\item{bronchopleural_fistula}{Logical. Optional, default \code{FALSE}.}
+\item{bronchopleural_fistula}{Logical, 0/1 or yes/no. Optional, default
+\code{FALSE}.}
 }
 \value{
 Ordered factor with levels \code{"mild"}, \code{"moderate"}, \code{"severe"}.

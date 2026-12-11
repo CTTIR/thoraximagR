@@ -16,7 +16,12 @@ ribscore(fractures, flail = NULL, patients = NULL)
 \item{fractures}{Data frame with one row per fracture site and columns
 \code{pat_id}, \code{side} (\code{"left"} / \code{"right"}), \code{rib} (1-12), \code{area}
 (\code{"anterior"}, \code{"lateral"} or \code{"posterior"}) and, for \code{ribscore()},
-\code{displaced} (logical: bicortically displaced).}
+\code{displaced}: bicortically displaced, as logical, 0/1, yes/no, or the
+CWIS categories of \code{\link[=cwis_displacement]{cwis_displacement()}} (only \code{"displaced"}, no
+contact between the fragments, counts). Missing values in \code{pat_id},
+\code{side}, \code{rib} or \code{area} are an error; a missing \code{displaced} makes the
+displacement criterion \code{NA} unless three displaced fractures are known
+anyway.}
 
 \item{patients}{Optional character vector of all patient IDs, so that
 patients without fractures get a row with zeros.}
@@ -27,8 +32,11 @@ flail chest; if \code{NULL} (default) the radiographic definition of
 }
 \value{
 Tibble with one row per patient. \code{rib_summary()}: \code{pat_id},
-\code{n_fractures}, \code{n_ribs}, \code{bilateral}, \code{first_rib}, \code{all_areas},
-\code{n_displaced}. \code{flail_segment()}: \code{pat_id}, \code{flail_left},
+\code{n_fractures} (fracture sites), \code{n_ribs} (fractured ribs),
+\code{n_ribs_left}, \code{n_ribs_right}, \code{n_segmental} (ribs broken in two or
+more places), \code{bilateral}, \code{first_rib}, \code{all_areas}, \code{n_displaced}
+(\code{NA} if any displacement is unknown) and \code{n_displaced_min} (the known
+displaced fractures). \code{flail_segment()}: \code{pat_id}, \code{flail_left},
 \code{flail_right}, \code{flail}. \code{ribscore()}: \code{pat_id}, the six criteria
 (logical) and \code{ribscore}.
 }
@@ -41,7 +49,7 @@ for each of six CT criteria, range 0-6:
 }
 \details{
 \enumerate{
-\item six or more rib fractures,
+\item six or more distinct fractured ribs (side and rib number),
 \item bilateral rib fractures,
 \item flail chest,
 \item three or more bicortically displaced fractures,

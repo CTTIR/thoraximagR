@@ -1,0 +1,162 @@
+"file","test","nb","failed","skipped","error","warning","passed"
+"test-audit-regressions.R","NISS does not score identifiers and AIS 6 dominates unknown severity",5,0,FALSE,FALSE,0,5
+"test-audit-regressions.R","missing attenuation and custom lower bounds conserve mask volume",6,0,FALSE,FALSE,0,6
+"test-audit-regressions.R","volume-only processing preserves exact counts",4,0,FALSE,FALSE,0,4
+"test-audit-regressions.R","RibScore counts ribs, not repeated fracture sites",4,0,FALSE,FALSE,0,4
+"test-audit-regressions.R","scan summaries preserve missing versus measured absence",7,0,FALSE,FALSE,0,7
+"test-audit-regressions.R","radiograph mask area never invents volume or calibration",6,0,FALSE,FALSE,0,6
+"test-audit-regressions.R","non-finite scores and duplicate coefficients are refused",2,0,FALSE,FALSE,0,2
+"test-audit-regressions.R","unknown contusion is not graded as absence",6,0,FALSE,FALSE,0,6
+"test-audit-regressions.R","density and scan summaries handle empty, missing and explicit fracture inputs",9,0,FALSE,FALSE,0,9
+"test-audit-regressions.R","volume-only histogram preserves absent, missing and sparse labels",8,0,FALSE,FALSE,0,8
+"test-datasets.R","the catalogue is complete",8,0,FALSE,FALSE,0,8
+"test-datasets.R","restricted datasets only print access information",5,0,FALSE,FALSE,0,5
+"test-datasets.R","open datasets are downloaded once into the cache",5,0,FALSE,FALSE,0,5
+"test-dicom-anonymize.R","anonymize_dicom errors when the DICOM dir is missing",1,0,FALSE,FALSE,0,1
+"test-dicom-anonymize.R","anonymize_dicom errors when pydicom is unavailable",1,0,FALSE,FALSE,0,1
+"test-dicom-anonymize.R","anonymize_dicom warns about in-place changes and returns 0",2,0,FALSE,FALSE,0,2
+"test-dicom-anonymize.R","anonymize_dicom aborts on a non-zero exit code",1,0,FALSE,FALSE,0,1
+"test-dicom-anonymize.R","anonymize_dicom returns the exit code invisibly on success",2,0,FALSE,FALSE,0,2
+"test-dicom-convert.R","convert_dcm2niix errors when the DICOM directory is missing",1,0,FALSE,FALSE,0,1
+"test-dicom-convert.R","convert_dcm2niix errors when dcm2niix is unavailable",1,0,FALSE,FALSE,0,1
+"test-dicom-convert.R","convert_dcm2niix creates output dir and lists produced NIfTIs",2,0,FALSE,FALSE,0,2
+"test-dicom-convert.R","convert_dcm2niix finds .nii files when compress = FALSE",1,0,FALSE,FALSE,0,1
+"test-dicom-convert.R","convert_batch errors on missing required columns",1,0,FALSE,FALSE,0,1
+"test-dicom-convert.R","convert_batch tabulates per-session success and failure",4,0,FALSE,FALSE,0,4
+"test-dicom-convert.R","convert_dcm2niix aborts when dcm2niix exits with an error",1,0,FALSE,FALSE,0,1
+"test-dicom-convert.R","convert_dcm2niix converts the bundled synthetic DICOM",3,0,FALSE,FALSE,0,3
+"test-dicom-metadata.R","extract_dicom_metadata errors when the DICOM dir is missing",1,0,FALSE,FALSE,0,1
+"test-dicom-metadata.R","extract_dicom_metadata errors when pydicom is unavailable",1,0,FALSE,FALSE,0,1
+"test-dicom-metadata.R","extract_dicom_metadata creates the output dir, returns the csv",3,0,FALSE,FALSE,0,3
+"test-dicom-metadata.R","extract_dicom_metadata aborts on a non-zero exit code",1,0,FALSE,FALSE,0,1
+"test-dicom-python.R","the bundled DICOM fixture has the documented layout",1,0,FALSE,FALSE,0,1
+"test-dicom-python.R","extract_dicom_metadata takes pat_id from the folder name",6,0,FALSE,FALSE,0,6
+"test-dicom-python.R","anonymize_dicom empties identifying tags and writes the mapping",2,0,FALSE,FALSE,0,2
+"test-dicom-python.R","the R and pydicom engines write the same metadata",1,0,FALSE,FALSE,0,1
+"test-dicom-python.R","files anonymised in R read correctly with pydicom",1,0,FALSE,FALSE,0,1
+"test-dicom-python.R","the pydicom engine removes the same nested identifiers",10,0,FALSE,FALSE,0,10
+"test-dicom-read.R","read_dicom_header() reads the bundled file",10,0,FALSE,FALSE,0,10
+"test-dicom-read.R","explicit and implicit VR, sequences and private tags parse",8,0,FALSE,FALSE,0,8
+"test-dicom-read.R","non-DICOM and unsupported files give clear errors",3,0,FALSE,FALSE,0,3
+"test-dicom-read.R","anonymize_dicom() works in R without Python",22,0,FALSE,FALSE,0,22
+"test-dicom-read.R","anonymize_dicom() warns about files it could not read",1,0,FALSE,FALSE,0,1
+"test-dicom-read.R","the R anonymiser removes identifiers at every depth",34,0,FALSE,FALSE,0,34
+"test-dicom-read.R","DICOMDIR files are reported, not rewritten",2,0,FALSE,FALSE,0,2
+"test-dicom-read.R","anonymised files carry the de-identification markers",3,0,FALSE,FALSE,0,3
+"test-dicom-safety.R","defined and unknown-VR sequences are cleaned without changing pixels",20,0,FALSE,FALSE,0,20
+"test-dicom-safety.R","malformed nested lengths leave the original intact and mark the batch incomplete",4,0,FALSE,FALSE,0,4
+"test-dicom-safety.R","dry runs and separate output leave original files unchanged",9,0,FALSE,FALSE,0,9
+"test-dicom-safety.R","pydicom cleans each standard sequence encoding and preserves pixel bytes",16,0,FALSE,FALSE,0,16
+"test-dicom-safety.R","failed writes never truncate original DICOM data",2,0,FALSE,FALSE,0,2
+"test-dicom-safety.R","pydicom rejects malformed defined item lengths before rewriting",3,0,FALSE,FALSE,0,3
+"test-dicom-safety.R","separate output rejects child symlinks into the source tree",8,0,FALSE,FALSE,0,8
+"test-dicom-series.R","multiple DICOM series require selection and have explicit inventory rows",11,0,FALSE,FALSE,0,11
+"test-dicom-series.R","series inventories agree between R and pydicom",3,0,FALSE,FALSE,0,3
+"test-dicom-series.R","missing series UIDs are never silently combined",3,0,FALSE,FALSE,0,3
+"test-dicom-series.R","unreadable candidates and contradictory series metadata preserve previous output",4,0,FALSE,FALSE,0,4
+"test-examples.R","example phantoms and truth tables are found",8,0,FALSE,FALSE,0,8
+"test-examples.R","the anatomy example holds every structure of its scheme",11,0,FALSE,FALSE,0,11
+"test-geometry-properties.R","all axis permutations and reflections preserve world locations and volumes",96,0,FALSE,FALSE,0,96
+"test-geometry-properties.R","exact mesh volume agrees with affine determinant under shear and reflection",2,0,FALSE,FALSE,0,2
+"test-geometry-properties.R","empty cohorts have stable outputs",4,0,FALSE,FALSE,0,4
+"test-geometry-properties.R","TRISS versions reproduce their published coefficient rows",4,0,FALSE,FALSE,0,4
+"test-integrity.R","integrity_summary returns df invisibly",1,0,FALSE,FALSE,0,1
+"test-integrity.R","integrity_summary detects NAs",1,0,FALSE,FALSE,0,1
+"test-integrity.R","integrity_summary detects duplicates",1,0,FALSE,FALSE,0,1
+"test-integrity.R","integrity_summary reports no duplicates",1,0,FALSE,FALSE,0,1
+"test-mask-clean.R","clean_lesion_mask() removes small parts by label",7,0,FALSE,FALSE,0,7
+"test-mask-clean.R","clean_lesion_mask() clips to the region mask and checks input",3,0,FALSE,FALSE,0,3
+"test-metrics-agreement.R","segmentation_agreement() gives known values for shifted boxes",8,0,FALSE,FALSE,0,8
+"test-metrics-agreement.R","segmentation_agreement() handles empty masks, labels and grids",6,0,FALSE,FALSE,0,6
+"test-metrics-lesion.R","lesion_volumes() uses the voxel volume and counts components",6,0,FALSE,FALSE,0,6
+"test-metrics-lesion.R","absent classes have volume 0 and 0 components",3,0,FALSE,FALSE,0,3
+"test-metrics-lesion.R","an oblique affine gives the same voxel volume",1,0,FALSE,FALSE,0,1
+"test-metrics-lesion.R","unknown mask values are reported",2,0,FALSE,FALSE,0,2
+"test-metrics-lesion.R","min_voxels drops small components from the count only",2,0,FALSE,FALSE,0,2
+"test-metrics-lesion.R","label_components() respects connectivity",5,0,FALSE,FALSE,0,5
+"test-metrics-lesion.R","label_components() joins a U shape into one component",1,0,FALSE,FALSE,0,1
+"test-metrics-lesion.R","lesion_volumes() refuses non-integer mask values",1,0,FALSE,FALSE,0,1
+"test-metrics-lung.R","measures on the phantom match its ground truth",4,0,FALSE,FALSE,0,4
+"test-metrics-lung.R","a multi-class label map needs the contusion label (C1)",2,0,FALSE,FALSE,0,2
+"test-metrics-lung.R","per-lung contusion adds up and is graded only for both lungs",4,0,FALSE,FALSE,0,4
+"test-metrics-lung.R","masks must share the physical grid of the CT (C2)",2,0,FALSE,FALSE,0,2
+"test-metrics-lung.R","aeration compartments add up, include air below -1000 HU",9,0,FALSE,FALSE,0,9
+"test-metrics-lung.R","aeration by lung, interpolated and empty masks",5,0,FALSE,FALSE,0,5
+"test-metrics-lung.R","the HU method follows the range on a non-uniform contusion",2,0,FALSE,FALSE,0,2
+"test-metrics-lung.R","the phantom contusion runs from consolidated core to ground-glass rim",6,0,FALSE,FALSE,0,6
+"test-nifti-io.R","write_image() and read_image() round-trip data and voxel size",5,0,FALSE,FALSE,0,5
+"test-nifti-io.R","voxel_to_world() uses 1-based indices and the affine",3,0,FALSE,FALSE,0,3
+"test-nifti-io.R","as_thx_image() checks its inputs",5,0,FALSE,FALSE,0,5
+"test-nifti-io.R","a plain array needs a voxel size",1,0,FALSE,FALSE,0,1
+"test-nifti-io.R","read_image() prefers the sform and derives pixdim from it",2,0,FALSE,FALSE,0,2
+"test-nifti-io.R","a sheared (gantry-tilt) affine survives a write/read round trip",1,0,FALSE,FALSE,0,1
+"test-nifti-io.R","read_image() normalises 2D and 4D files",5,0,FALSE,FALSE,0,5
+"test-nifti-io.R","reorient_ras() keeps every voxel at its world position",65,0,FALSE,FALSE,0,65
+"test-nifti-io.R","single slices and rows keep their grid through write and read",9,0,FALSE,FALSE,0,9
+"test-pleural.R","pleural formulas",6,0,FALSE,FALSE,0,6
+"test-pleural.R","Collins formula",2,0,FALSE,FALSE,0,2
+"test-pleural.R","pleural sizes refuse impossible measurements (I6)",4,0,FALSE,FALSE,0,4
+"test-qc.R","create_qc_log returns empty tibble with correct columns",2,0,FALSE,FALSE,0,2
+"test-qc.R","update_qc_log appends entries",2,0,FALSE,FALSE,0,2
+"test-qc.R","validate_qc_log detects missing columns",1,0,FALSE,FALSE,0,1
+"test-qc.R","validate_qc_log warns on invalid quality values",1,0,FALSE,FALSE,0,1
+"test-qc.R","create_qc_log reads an existing CSV when a path is given",2,0,FALSE,FALSE,0,2
+"test-qc.R","create_qc_log returns an empty log for a non-existent path",1,0,FALSE,FALSE,0,1
+"test-qc.R","update_qc_log writes to output_csv when supplied",2,0,FALSE,FALSE,0,2
+"test-qc.R","validate_qc_log reads from a CSV path",1,0,FALSE,FALSE,0,1
+"test-qc.R","validate_qc_log passes silently-ish on valid data",1,0,FALSE,FALSE,0,1
+"test-scores-ards.R","oxygenation indices accept fractions and percentages",7,0,FALSE,FALSE,0,7
+"test-scores-ards.R","Berlin grades use the published bounds",3,0,FALSE,FALSE,0,3
+"test-scores-ards.R","Global definition: intubated P/F and S/F, 97 % rule, settings",6,0,FALSE,FALSE,0,6
+"test-scores-ards.R","Pizov blast lung grades",4,0,FALSE,FALSE,0,4
+"test-scores-ards.R","ards_global() needs real support outside intubation (C3)",5,0,FALSE,FALSE,0,5
+"test-scores-ards.R","ards_global() takes one setting per patient and checks input (I1)",8,0,FALSE,FALSE,0,8
+"test-scores-ards.R","oxygenation ratios refuse impossible input (I6)",4,0,FALSE,FALSE,0,4
+"test-scores-ards.R","blast_lung_severity() reads flags and spellings safely (I4)",5,0,FALSE,FALSE,0,5
+"test-scores-chest.R","Chest Trauma Score follows the original bands",3,0,FALSE,FALSE,0,3
+"test-scores-chest.R","Murray score bands and averaging over available components",7,0,FALSE,FALSE,0,7
+"test-scores-chest.R","SOFA respiratory component",2,0,FALSE,FALSE,0,2
+"test-scores-chest.R","SOFA-2 respiratory component",6,0,FALSE,FALSE,0,6
+"test-scores-chest.R","SOFA warns when SOFA-2 inputs are given to version sofa (I6)",5,0,FALSE,FALSE,0,5
+"test-scores-injury.R","ISS sums the squares of the three highest regional maxima",1,0,FALSE,FALSE,0,1
+"test-scores-injury.R","NISS ignores regions",3,0,FALSE,FALSE,0,3
+"test-scores-injury.R","niss() leaves identifier columns out (C6)",6,0,FALSE,FALSE,0,6
+"test-scores-injury.R","AIS 9 and uncoded rows are handled explicitly",3,0,FALSE,FALSE,0,3
+"test-scores-ribs.R","the phantom's fracture table gives the expected RibScore",11,0,FALSE,FALSE,0,11
+"test-scores-ribs.R","all six RibScore criteria and patients without fractures",3,0,FALSE,FALSE,0,3
+"test-scores-ribs.R","contusion grades use the published cut-offs",3,0,FALSE,FALSE,0,3
+"test-scores-ribs.R","CWIS displacement categories",2,0,FALSE,FALSE,0,2
+"test-scores-ribs.R","missing identifiers are refused, not spread over patients (C4)",2,0,FALSE,FALSE,0,2
+"test-scores-ribs.R","displacement is read from yes/no, 0/1 and CWIS categories (C5)",8,0,FALSE,FALSE,0,8
+"test-scores-ribs.R","unknown displacement gives NA unless three are known",4,0,FALSE,FALSE,0,4
+"test-scores-ribs.R","rib_summary() reports sides and segmental ribs",3,0,FALSE,FALSE,0,3
+"test-scores-survival.R","RTS codes and weighted sum",6,0,FALSE,FALSE,0,6
+"test-scores-survival.R","TRISS probability of survival",5,0,FALSE,FALSE,0,5
+"test-scores-survival.R","triss() refuses values outside the RTS and ISS ranges (I6)",3,0,FALSE,FALSE,0,3
+"test-viz-3d.R","a boundary voxel has a closed outward half-voxel mesh",9,0,FALSE,FALSE,0,9
+"test-viz-3d.R","world geometry and outward volume survive permutations and reflections",192,0,FALSE,FALSE,0,192
+"test-viz-3d.R","shear and translation affect vertices but not voxel volume",2,0,FALSE,FALSE,0,2
+"test-viz-3d.R","classes and disconnected components retain identity and volume",6,0,FALSE,FALSE,0,6
+"test-viz-3d.R","empty meshes and explicit geometry limits are handled",10,0,FALSE,FALSE,0,10
+"test-viz-3d.R","viewer payload preserves geometry and quantization bounds",9,0,FALSE,FALSE,0,9
+"test-viz-3d.R","smooth meshes are closed, outward and close to the voxel volume",10,0,FALSE,FALSE,0,10
+"test-viz-3d.R","anatomy meshes take the colours and groups of the label scheme",3,0,FALSE,FALSE,0,3
+"test-viz-3d.R","view_3d() builds one coloured trace per structure",7,0,FALSE,FALSE,0,7
+"test-viz-3d.R","view_thorax() packs the CT, labels and mesh into one widget",5,0,FALSE,FALSE,0,5
+"test-viz-chest.R","projections reduce the volume and honour region and slab",8,0,FALSE,FALSE,0,8
+"test-viz-chest.R","the rib chart shows every fracture and the RibScore",8,0,FALSE,FALSE,0,8
+"test-viz-chest.R","aeration map and histogram agree with lung_aeration()",7,0,FALSE,FALSE,0,7
+"test-viz-slice.R","plot_slice() draws a slice with and without a mask",6,0,FALSE,FALSE,0,6
+"test-viz-slice.R","CT windows map HU to 0-1",2,0,FALSE,FALSE,0,2
+"test-viz-slice.R","lesion palette and volume plot",5,0,FALSE,FALSE,0,5
+"test-viz-slice.R","plot_slice() shows the patient's right on the left for LAS storage",2,0,FALSE,FALSE,0,2
+"test-viz-slice.R","custom segmentation palettes are honoured and unidentified labels refused",6,0,FALSE,FALSE,0,6
+"test-viz-theme.R","theme_thx returns a ggplot2 theme",3,0,FALSE,FALSE,0,3
+"test-viz-theme.R","theme_thx honours base_size and base_family",2,0,FALSE,FALSE,0,2
+"test-viz-theme.R","theme_thx composes onto a plot without error",2,0,FALSE,FALSE,0,2
+"test-wrap-segment.R","totalseg_chest() asks only for the chosen thoracic structures",9,0,FALSE,FALSE,0,9
+"test-wrap-segment.R","all rib masks are requested with the fast model",2,0,FALSE,FALSE,0,2
+"test-wrap-segment.R","totalseg_effusion() runs the effusion task",2,0,FALSE,FALSE,0,2
+"test-wrap-segment.R","lungmask_segment() passes the model and returns the map",3,0,FALSE,FALSE,0,3
+"test-wrap-segment.R","failed or incomplete tool runs give NA",4,0,FALSE,FALSE,0,4
+"test-wrap-segment.R","lung_label_map() combines lobes into the lung and lobe schemes",4,0,FALSE,FALSE,0,4

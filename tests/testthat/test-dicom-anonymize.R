@@ -27,7 +27,12 @@ test_that("anonymize_dicom warns about in-place changes and returns 0", {
       list(available = TRUE, version = "2", path = "py")
     }
   )
-  testthat::local_mocked_bindings(system2 = function(...) 0L, .package = "base")
+  testthat::local_mocked_bindings(system2 = function(...) {
+    utils::write.csv(data.frame(input = character(), output = character(),
+      anon_id = character(), status = character(), message = character()),
+      paste0(mapping, ".files.csv"), row.names = FALSE)
+    0L
+  }, .package = "base")
   res <- expect_message(
     anonymize_dicom(din, mapping, engine = "pydicom"),
     "modify DICOM files in-place"
@@ -57,7 +62,12 @@ test_that("anonymize_dicom returns the exit code invisibly on success", {
       list(available = TRUE, version = "2", path = "py")
     }
   )
-  testthat::local_mocked_bindings(system2 = function(...) 0L, .package = "base")
+  testthat::local_mocked_bindings(system2 = function(...) {
+    utils::write.csv(data.frame(input = character(), output = character(),
+      anon_id = character(), status = character(), message = character()),
+      paste0(mapping, ".files.csv"), row.names = FALSE)
+    0L
+  }, .package = "base")
   res <- suppressMessages(expect_invisible(anonymize_dicom(din, mapping, engine = "pydicom")))
   expect_equal(res, 0L)
 })

@@ -1,0 +1,44 @@
+{
+  "runtime_and_test_files_identical_to_checked_source": 68,
+  "description_fields_unchanged": true,
+  "platform": "x86_64-pc-linux-gnu",
+  "R": "4.6.1 (2026-06-24)",
+  "checks": [
+    {
+      "dependencies": "full",
+      "command": "R CMD check --as-cran --no-manual",
+      "status": "OK",
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 5,
+      "passed": 1061
+    },
+    {
+      "dependencies": "minimal",
+      "command": "R CMD check --as-cran --no-manual",
+      "status": "OK",
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 10,
+      "passed": 1027
+    }
+  ],
+  "limitations": [
+    "Remote CRAN incoming checks disabled",
+    "PDF manual not built",
+    "Windows and macOS not tested in this audit"
+  ],
+  "final_artifact": {
+    "filename": "thoraximagR_0.2.0.tar.gz",
+    "sha256": "9fb591ab3d9431ccb2415a3c3acbb14d7ba398a5c3be7d935a6c99b38b92947e",
+    "status": "OK",
+    "failed": 0,
+    "warnings": 0,
+    "skipped": 9,
+    "passed": 1025,
+    "expected_skip_reasons": {
+      "CRAN exclusions": 5,
+      "pydicom not on this check Python path; exercised in full-dependency run": 4
+    }
+  }
+}

@@ -3,20 +3,21 @@
 \name{thx_example}
 \alias{thx_example}
 \alias{thx_example_truth}
-\title{Example Chest CT Phantoms}
+\title{Example Chest CT Phantoms and Thoracic Anatomy}
 \usage{
 thx_example(
-  name = c("chest_trauma", "chest_normal"),
+  name = c("chest_trauma", "chest_normal", "thorax_anatomy"),
   what = c("image", "mask", "lungs")
 )
 
 thx_example_truth(table = c("volumes", "fractures", "scores"))
 }
 \arguments{
-\item{name}{Character. \code{"chest_trauma"} or \code{"chest_normal"}.}
+\item{name}{Character. \code{"chest_trauma"}, \code{"chest_normal"} or
+\code{"thorax_anatomy"}.}
 
 \item{what}{Character. \code{"image"} (the CT in HU), \code{"mask"} (injury labels)
-or \code{"lungs"} (lung mask).}
+or \code{"lungs"} (lung mask). Only \code{"image"} for \code{"thorax_anatomy"}.}
 
 \item{table}{Character. \code{"volumes"}, \code{"fractures"} or \code{"scores"}.}
 }
@@ -27,12 +28,13 @@ tibble.
 \description{
 \code{thoraximagR} ships two synthetic chest CTs for teaching and examples,
 drawn from geometric shapes (no patient data, no third-party images) on a
-3 x 3 x 6 mm grid:
+3 x 3 x 6 mm grid, and a label map of real thoracic anatomy:
 }
 \details{
 \tabular{ll}{
    Name \tab Findings \cr
    \code{chest_normal} \tab normal chest: lungs, heart, spine, sternum, ribs 2-11 \cr
+   \code{thorax_anatomy} \tab label map of 38 structures of a real adult thorax (lung lobes, ribs 1-12 on both sides, sternum, clavicles, scapulae, thoracic spine, heart, aorta, trachea) at 3 mm, see \code{\link[=thx_labels]{thx_labels()}} \code{"anatomy"} \cr
    \code{chest_trauma} \tab right anterior pneumothorax; left haemothorax; left lower lobe contusion with a laceration; fractures of left ribs 5-7, each broken laterally (displaced) and anteriorly (a flail segment); pneumomediastinum; subcutaneous emphysema \cr
 }
 
@@ -44,10 +46,22 @@ lung counts as lung, pneumothorax and pleural fluid do not).
 as a reader would record it, and the expected scores. The script that
 builds the phantoms is in the package source
 (\code{data-raw/make_chest_phantom.R}).
+
+The anatomy example holds segmentation masks only (no CT intensities) of
+case s0511 of the TotalSegmentator v2 small subset (Wasserthal et al.
+2023), licensed CC BY 4.0, merged and resampled to 3 mm by
+\code{data-raw/make_thorax_anatomy.R}. It is meant for the 3D and anatomy
+figures, e.g. with \code{\link[=injury_mesh]{injury_mesh()}}.
 }
 \examples{
 ct <- thx_example("chest_trauma")
 read_image(ct)
 thx_example_truth("volumes")
 thx_example_truth("fractures")
+}
+\references{
+Wasserthal J, Breit HC, Meyer MT, et al. (2023).
+TotalSegmentator: robust segmentation of 104 anatomic structures in CT
+images. \emph{Radiology: Artificial Intelligence} 5(5):e230024.
+\doi{10.1148/ryai.230024}. Data: \doi{10.5281/zenodo.10047263}.
 }

@@ -23,8 +23,8 @@ return ggplot2 scales.
 \description{
 A colour for each lesion class of \code{\link[=thx_labels]{thx_labels()}}, chosen to be told
 apart on a grey CT and by readers with colour-vision deficiency
-(based on the Okabe-Ito palette). Also \code{lung} for lung masks and
-\code{resolved}, \code{stable} and \code{new} for follow-up comparisons.
+(based on the Okabe-Ito palette). Also \code{lung}, \verb{right lung} and
+\verb{left lung} for lung masks.
 }
 \examples{
 pal_lesion()

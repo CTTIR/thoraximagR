@@ -2,30 +2,46 @@
 % Please edit documentation in R/metrics-lesion.R
 \name{thx_labels}
 \alias{thx_labels}
-\title{Thoracic Injury Label Scheme}
+\title{Label Schemes}
 \usage{
-thx_labels(scheme = "thoraximagR")
+thx_labels(scheme = c("thoraximagR", "lungs", "lobes", "anatomy"))
 }
 \arguments{
-\item{scheme}{Character. Only \code{"thoraximagR"} at present.}
+\item{scheme}{Character. \code{"thoraximagR"} (default), \code{"lungs"},
+\code{"lobes"} or \code{"anatomy"}.}
 }
 \value{
 Tibble with \code{label} (integer), \code{name} (short name) and
-\code{description}.
+\code{description} (\code{"anatomy"} also \code{group}, \code{colour} and \code{source}).
 }
 \description{
-Label values and names of the injury classes used by \code{thoraximagR}: the
-scheme of the example phantoms and of manual segmentations made for the
-package. 1 PTX (pneumothorax), 2 HTX (haemothorax or other pleural
-fluid), 3 contusion (pulmonary contusion), 4 laceration (pulmonary
-laceration, including pneumatocele and haematoma within it), 5 rib
-fracture (fracture site), 6 PM (pneumomediastinum), 7 SCE (subcutaneous
-emphysema).
+Label values and names used by \code{thoraximagR}.
 }
 \details{
+\itemize{
+\item \code{"thoraximagR"}: injury classes of the example phantoms and of manual
+segmentations made for the package. 1 PTX (pneumothorax), 2 HTX
+(haemothorax or other pleural fluid), 3 contusion (pulmonary
+contusion), 4 laceration (pulmonary laceration, including pneumatocele
+and haematoma within it), 5 rib fracture (fracture site), 6 PM
+(pneumomediastinum), 7 SCE (subcutaneous emphysema).
+\item \code{"lungs"}: 1 right lung, 2 left lung (the lung masks of the phantoms).
+\item \code{"lobes"}: 1 right upper, 2 right middle, 3 right lower, 4 left upper,
+5 left lower lobe.
+\item \code{"anatomy"}: the structures of the anatomy example
+(\code{\link[=thx_example]{thx_example()}} \code{"thorax_anatomy"}): 1-5 lung lobes as above, 6 heart,
+7 aorta, 8 trachea, 9 sternum, 10/11 right/left clavicle, 12/13
+right/left scapula, 14 thoracic spine (T1-T12), 21-32 right ribs 1-12,
+41-52 left ribs 1-12. Column \code{source} names the TotalSegmentator masks
+each label is built from, \code{group} the structure group and \code{colour} a
+display colour.
+}
+
 Segmentations from other tools use their own values: pass a matching
-tibble with columns \code{label} and \code{name} to \code{\link[=lesion_volumes]{lesion_volumes()}} instead.
+tibble with columns \code{label} and \code{name} instead.
 }
 \examples{
 thx_labels()
+thx_labels("lungs")
+head(thx_labels("anatomy"), 15)
 }

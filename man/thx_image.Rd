@@ -7,7 +7,7 @@
 \alias{write_image}
 \title{Read, Create and Write Images}
 \usage{
-read_image(path, volume = NULL)
+read_image(path, volume = NULL, unknown_units = c("mm", "error"))
 
 as_thx_image(x, pixdim = c(1, 1, 1), affine = NULL)
 
@@ -17,6 +17,9 @@ write_image(img, path)
 \item{path}{Character. Path to a NIfTI file.}
 
 \item{volume}{Integer or \code{NULL}. For a 4D file, the volume to read.}
+
+\item{unknown_units}{Policy for a file with unspecified spatial units:
+\code{"mm"} (compatible assumption) or \code{"error"} (strict input validation).}
 
 \item{x}{A numeric or integer array with 2 or 3 dimensions.}
 
@@ -56,6 +59,10 @@ show every image in radiological orientation.
 (as nibabel and FSL do), derives the voxel size from that matrix, drops
 trailing dimensions of length 1 and pads 2D images to 3D. A true 4D
 image (several volumes) is refused unless \code{volume} picks one.
+Metre and micrometre spatial units, including affine translations, are
+converted to mm. For legacy files with unspecified units the default
+assumes mm and records \code{spatial_units_source = "unknown_assumed_mm"};
+use \code{unknown_units = "error"} when that assumption is not justified.
 }
 \examples{
 img <- as_thx_image(array(0, c(10, 10, 4)), pixdim = c(0.5, 0.5, 5))

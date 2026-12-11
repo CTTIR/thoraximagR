@@ -18,7 +18,7 @@ Checks required columns and valid quality values.
 \examples{
 qc <- tibble::tibble(
   pat_id = "THX001", session = "ses-01", rater = "RH",
-  date = as.Date("2025-01-10"), seg_type = "sc", quality = "good",
+  date = as.Date("2025-01-10"), seg_type = "manual", quality = "good",
   notes = ""
 )
 validate_qc_log(qc)

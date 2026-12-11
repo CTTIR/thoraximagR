@@ -34,12 +34,13 @@ contusion_grade_wagner(c(5, 18, 28, 35))
 contusion_severe_miller(c(12, 20, 31))
 }
 \references{
-Wagner RB, Crawford WO Jr, Schimpf PP (1988). Classification
-of parenchymal injuries of the lung. \emph{Journal of Computed Tomography}
-12(4):270-281. \doi{10.1016/0149-936X(88)90084-7}
+Wagner RB, Crawford WO, Schimpf PP, Jamieson PM, Rao KC
+(1988). Quantitation and pattern of parenchymal lung injury in blunt
+chest trauma: diagnostic and therapeutic implications. \emph{Journal of
+Computed Tomography} 12(4):270-281. \doi{10.1016/0149-936X(88)90084-7}
 
 Miller PR, Croce MA, Bee TK, et al. (2001). ARDS after pulmonary
 contusion: accurate measurement of contusion volume identifies high-risk
-patients. \emph{Journal of Trauma} 51(2):223-228.
+patients. \emph{Journal of Trauma} 51(2):223-230.
 \doi{10.1097/00005373-200108000-00003}
 }

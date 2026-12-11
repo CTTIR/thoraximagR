@@ -22,13 +22,16 @@
 #' @param pixdim Numeric vector of length 3 (mm), for plain arrays.
 #' @return A `thx_image` with the cleaned label map. Its attribute
 #'   `removed` is a tibble with, per label, the number of components and
-#'   the volume removed.
+#'   the volume removed. `volume_clipped_ml` records region-mask clipping;
+#'   `volume_filtered_ml` and `components_removed` describe subsequent
+#'   small-component filtering. `volume_removed_ml` is their sum, including
+#'   labels removed entirely by clipping.
 #' @export
 #' @examples
 #' m <- array(0L, c(30, 30, 10))
 #' m[5:15, 5:15, 3:6] <- 3L          # a contusion
 #' m[25, 25, 8] <- 3L                # a speck
-#' m[20:21, 2:3, 2] <- 5L            # a small SAH focus
+#' m[20:21, 2:3, 2] <- 5L            # a small rib fracture focus
 #' out <- clean_lesion_mask(m, min_ml = c(contusion = 0.05), pixdim = c(1, 1, 1))
 #' attr(out, "removed")
 clean_lesion_mask <- function(mask, min_ml = 0.01, region_mask = NULL,
@@ -36,22 +39,20 @@ clean_lesion_mask <- function(mask, min_ml = 0.01, region_mask = NULL,
                               connectivity = 26L, pixdim = NULL) {
   img <- resolve_image(mask, pixdim)
   check_labels(labels)
-  if (!is.numeric(min_ml) || anyNA(min_ml) || any(min_ml < 0)) {
-    cli::cli_abort("{.arg min_ml} must hold numbers >= 0.",
+  if (!is.numeric(min_ml) || !length(min_ml) || any(!is.finite(min_ml)) ||
+        any(min_ml < 0) || (is.null(names(min_ml)) && length(min_ml) != 1L)) {
+    cli::cli_abort("{.arg min_ml} must hold finite numbers >= 0 (one value or a named vector).",
                    class = "thoraximagR_error_input")
   }
   data <- img$data
   data[is.na(data)] <- 0
+  original <- data
   if (!is.null(region_mask)) {
-    bm <- resolve_image(region_mask, img$pixdim)
-    if (!identical(dim(bm$data), dim(data))) {
-      cli::cli_abort("{.arg region_mask} must have the grid of {.arg mask}.",
-                     class = "thoraximagR_error_input")
-    }
+    bm <- resolve_paired_image(region_mask, img, arg = "region_mask")
     data[is.na(bm$data) | bm$data == 0] <- 0
   }
   voxel_ml <- voxel_volume_mm3(img) / 1000
-  present <- sort(unique(as.vector(data[data != 0])))
+  present <- sort(unique(as.vector(original[original != 0])))
   threshold <- function(lab) {
     if (is.null(names(min_ml))) return(min_ml[1])
     nm <- labels$name[match(lab, labels$label)]
@@ -61,6 +62,8 @@ clean_lesion_mask <- function(mask, min_ml = 0.01, region_mask = NULL,
   }
   removed <- lapply(present, function(lab) {
     thr <- threshold(lab)
+    before_ml <- sum(original == lab) * voxel_ml
+    clipped_ml <- sum(original == lab & data != lab) * voxel_ml
     sel <- data == lab
     comp <- label_components(sel, connectivity = connectivity)
     sizes <- tabulate(comp[comp > 0]) * voxel_ml
@@ -71,11 +74,17 @@ clean_lesion_mask <- function(mask, min_ml = 0.01, region_mask = NULL,
     tibble::tibble(label = as.integer(lab),
                    name = labels$name[match(lab, labels$label)],
                    min_ml = thr, components_removed = length(small),
-                   volume_removed_ml = sum(sizes[small]))
+                   volume_before_ml = before_ml,
+                   volume_after_ml = sum(data == lab) * voxel_ml,
+                   volume_clipped_ml = clipped_ml,
+                   volume_filtered_ml = sum(sizes[small]),
+                   volume_removed_ml = clipped_ml + sum(sizes[small]))
   })
   out <- new_thx_image(data, img$pixdim, img$affine, NA_character_)
   attr(out, "removed") <- if (length(removed)) do.call(rbind, removed) else
     tibble::tibble(label = integer(), name = character(), min_ml = numeric(),
-                   components_removed = integer(), volume_removed_ml = numeric())
+                   components_removed = integer(), volume_before_ml = numeric(),
+                   volume_after_ml = numeric(), volume_clipped_ml = numeric(),
+                   volume_filtered_ml = numeric(), volume_removed_ml = numeric())
   out
 }

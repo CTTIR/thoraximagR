@@ -1,0 +1,5 @@
+/* Keep interactive anatomy within the article column on narrow screens. */
+#main .plotly.html-widget, .contents .plotly.html-widget {
+  width: 100% !important;
+  max-width: 100%;
+}
