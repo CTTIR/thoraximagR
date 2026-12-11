@@ -20,7 +20,7 @@ thx_datasets(modality = NULL, open_only = FALSE)
 - modality:
 
   Character or `NULL`. Keep datasets whose `modality` contains this text
-  (case-insensitive), e.g. `"CT"` or `"DTI"`.
+  (case-insensitive), e.g. `"CT"` or `"pneumothorax"`.
 
 - open_only:
 

@@ -48,7 +48,7 @@ the reader's call.
 
 Pressley CM, Fry WR, Philp AS, Berry SD, Smith RS (2012). Predicting
 outcome of patients with chest wall injury. *American Journal of
-Surgery* 204(6):910-913.
+Surgery* 204(6):910-914.
 [doi:10.1016/j.amjsurg.2012.05.015](https://doi.org/10.1016/j.amjsurg.2012.05.015)
 
 ## Examples

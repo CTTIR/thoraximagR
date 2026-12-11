@@ -11,13 +11,13 @@ Source:
 [`inst/CITATION`](https://github.com/CTTIR/thoraximagR/blob/main/inst/CITATION)
 
 Heller R (2026). *thoraximagR: Thoracic Injury Analysis: Chest CT
-Measures, Scores and Formulas*. R package version 0.1.0,
+Measures, Scores and Formulas*. R package version 0.2.0,
 <https://github.com/CTTIR/thoraximagR>.
 
     @Manual{,
       title = {thoraximagR: Thoracic Injury Analysis: Chest CT Measures, Scores and Formulas},
       author = {R. Heller},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.2.0},
       url = {https://github.com/CTTIR/thoraximagR},
     }

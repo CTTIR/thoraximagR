@@ -16,7 +16,8 @@ ards_global(
   sf = NA_real_,
   spo2 = NA_real_,
   peep = 5,
-  setting = c("intubated", "non_intubated", "resource_limited"),
+  setting = "intubated",
+  niv_cpap = NA_real_,
   flow = NA_real_
 )
 ```
@@ -30,9 +31,9 @@ ards_global(
 
 - peep:
 
-  Numeric. PEEP or CPAP in cmH2O. For `ards_berlin()` values below 5
-  give `NA` with a warning, because the definition does not apply.
-  Default `5`.
+  Numeric. PEEP (or, for `ards_berlin()`, CPAP) in cmH2O, for intubated
+  patients. Values below 5 give `NA`, because the definitions do not
+  apply (`ards_berlin()` warns). Default `5`.
 
 - sf:
 
@@ -46,18 +47,27 @@ ards_global(
 
 - setting:
 
-  Character. `"intubated"` (default), `"non_intubated"` or
-  `"resource_limited"`.
+  Character, one value or one per patient: `"intubated"` (default),
+  `"non_intubated"` or `"resource_limited"`.
+
+- niv_cpap:
+
+  Numeric. Non-invasive ventilation or CPAP pressure (EPAP/PEEP) in
+  cmH2O, for non-intubated patients. Default `NA`.
 
 - flow:
 
-  Numeric. High-flow oxygen in L/min (non-intubated only).
+  Numeric. High-flow nasal oxygen in L/min, for non-intubated patients.
+  Default `NA`.
 
 ## Value
 
-Ordered factor. `ards_berlin()`: `"none"`, `"mild"`, `"moderate"`,
-`"severe"`. `ards_global()`: the same levels for intubated patients,
-`"none"` or `"ARDS"` otherwise.
+Factor. `ards_berlin()`: ordered, `"none"` \< `"mild"` \< `"moderate"`
+\< `"severe"`. `ards_global()`: levels `"none"`, `"mild"`, `"moderate"`,
+`"severe"` (intubated) and `"ARDS"` (criteria met, ungraded:
+non-intubated and resource-limited settings); not ordered, because
+`"ARDS"` has no rank among the grades. `NA` where the definition does
+not apply or an input is missing.
 
 ## Details
 
@@ -69,10 +79,12 @@ Ordered factor. `ards_berlin()`: `"none"`, `"mild"`, `"moderate"`,
   patients (PEEP \>= 5): mild 200 \< P/F \<= 300 or 235 \< S/F \<= 315,
   moderate 100 \< P/F \<= 200 or 148 \< S/F \<= 235, severe P/F \<= 100
   or S/F \<= 148. Non-intubated patients on high-flow oxygen (\>= 30
-  L/min) or non-invasive ventilation / CPAP (\>= 5 cmH2O): P/F \<= 300
-  or S/F \<= 315 without grading. In resource-limited settings S/F \<=
-  315 alone, with no PEEP or flow minimum. S/F is used only when SpO2 is
-  at most 97 %. When P/F and S/F are both given, P/F decides.
+  L/min, `flow`) or non-invasive ventilation / CPAP (\>= 5 cmH2O,
+  `niv_cpap`): P/F \<= 300 or S/F \<= 315, without grading; without that
+  support the result is `NA` (the definition does not apply), never
+  `"none"`. In resource-limited settings S/F \<= 315 alone, with no
+  support minimum. S/F is used only when SpO2 is at most 97 %. When P/F
+  and S/F are both given, P/F decides.
 
 ## References
 
@@ -93,8 +105,12 @@ ards_berlin(pf = c(350, 250, 150, 80))
 #> Levels: none < mild < moderate < severe
 ards_global(sf = c(300, 200, 120), spo2 = c(95, 93, 90))
 #> [1] mild     moderate severe  
-#> Levels: none < mild < moderate < severe
+#> Levels: none mild moderate severe ARDS
 ards_global(pf = 250, setting = "non_intubated", flow = 40)
 #> [1] ARDS
-#> Levels: none < ARDS
+#> Levels: none mild moderate severe ARDS
+ards_global(pf = c(250, 250), setting = c("intubated", "non_intubated"),
+            niv_cpap = c(NA, 8))
+#> [1] mild ARDS
+#> Levels: none mild moderate severe ARDS
 ```

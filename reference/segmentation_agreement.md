@@ -38,7 +38,7 @@ segmentation_agreement(
 - max_points:
 
   Integer. Largest number of surface points per mask used for the
-  distances. Default 20000.
+  distances. Default 20000; `Inf` disables subsampling.
 
 - pixdim:
 
@@ -46,7 +46,10 @@ segmentation_agreement(
 
 ## Value
 
-A one-row tibble with the columns described above.
+A one-row tibble with the columns described above, plus
+`surface_method`, `surface_approximate`, `surface_points_a/b` (used) and
+`surface_total_a/b` (available before subsampling). Empty-mask
+conventions apply to boundary metrics even when both masks are empty.
 
 ## Details
 
@@ -55,8 +58,8 @@ A one-row tibble with the columns described above.
 - `volume_a_ml`, `volume_b_ml`, `volume_diff_ml` (`b - a`) and
   `volume_diff_pct` (relative to `a`).
 
-- `hd95_mm`: 95th percentile of the symmetric surface distances, and
-  `hd_mm`, the maximum (Hausdorff distance).
+- `hd95_mm`: type-7 95th percentile of the pooled directed surface
+  distances, and `hd_mm`, the maximum (Hausdorff distance).
 
 - `assd_mm`: average symmetric surface distance.
 
@@ -65,9 +68,12 @@ A one-row tibble with the columns described above.
 
 Distances are measured in mm between the centres of surface voxels
 (voxels of the mask with a 6-neighbour outside it), in world space, so
-anisotropic and oblique voxels are handled. With more than `max_points`
-surface voxels in a mask, an evenly spaced subset is used, which keeps
-the boundary measures to within about a voxel on organ-sized masks. When
+anisotropic, oblique and sheared voxels are handled. Every surface voxel
+has equal weight: these are voxel-centre metrics, not area-weighted
+surfel metrics. Distances use exact Euclidean nearest neighbours. With
+more than `max_points` surface voxels, an evenly spaced subset is used
+for each surface. The result then sets `surface_approximate = TRUE`; no
+accuracy bound is implied. Use `max_points = Inf` for all points. When
 one mask is empty, the boundary measures are `NA` and Dice is 0 (1 when
 both are empty).
 
@@ -86,9 +92,12 @@ a[10:20, 10:20, 3:7] <- 1L
 b <- a
 b[21:22, 10:20, 3:7] <- 1L        # the second reader drew 2 mm wider
 segmentation_agreement(a, b, pixdim = c(1, 1, 1))
-#> # A tibble: 1 × 11
+#> # A tibble: 1 × 17
 #>    dice jaccard volume_a_ml volume_b_ml volume_diff_ml volume_diff_pct hd95_mm
 #>   <dbl>   <dbl>       <dbl>       <dbl>          <dbl>           <dbl>   <dbl>
 #> 1 0.917   0.846       0.605       0.715           0.11            18.2       2
-#> # ℹ 4 more variables: hd_mm <dbl>, assd_mm <dbl>, nsd <dbl>, tolerance_mm <dbl>
+#> # ℹ 10 more variables: hd_mm <dbl>, assd_mm <dbl>, nsd <dbl>,
+#> #   tolerance_mm <dbl>, surface_method <chr>, surface_approximate <lgl>,
+#> #   surface_points_a <int>, surface_points_b <int>, surface_total_a <int>,
+#> #   surface_total_b <int>
 ```

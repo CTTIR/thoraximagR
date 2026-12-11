@@ -8,7 +8,7 @@ size, so images read with any NIfTI reader can be used.
 ## Usage
 
 ``` r
-read_image(path, volume = NULL)
+read_image(path, volume = NULL, unknown_units = c("mm", "error"))
 
 as_thx_image(x, pixdim = c(1, 1, 1), affine = NULL)
 
@@ -24,6 +24,11 @@ write_image(img, path)
 - volume:
 
   Integer or `NULL`. For a 4D file, the volume to read.
+
+- unknown_units:
+
+  Policy for a file with unspecified spatial units: `"mm"` (compatible
+  assumption) or `"error"` (strict input validation).
 
 - x:
 
@@ -66,7 +71,11 @@ show every image in radiological orientation.
 `read_image()` takes the sform when it is set and the qform otherwise
 (as nibabel and FSL do), derives the voxel size from that matrix, drops
 trailing dimensions of length 1 and pads 2D images to 3D. A true 4D
-image (several volumes) is refused unless `volume` picks one.
+image (several volumes) is refused unless `volume` picks one. Metre and
+micrometre spatial units, including affine translations, are converted
+to mm. For legacy files with unspecified units the default assumes mm
+and records `spatial_units_source = "unknown_assumed_mm"`; use
+`unknown_units = "error"` when that assumption is not justified.
 
 ## Examples
 

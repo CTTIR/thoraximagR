@@ -32,7 +32,7 @@ integrity_summary(fx, id_cols = c("pat_id", "side", "rib", "area"))
 #> 
 #> ── Data Integrity Summary ──
 #> 
-#> Dimensions: 6 rows x 5 columns
+#> Dimensions: 7 rows x 5 columns
 #> ✔ No missing values.
 #> ✔ No duplicates on pat_id x side x rib x area.
 ```

@@ -22,8 +22,14 @@ ribscore(fractures, flail = NULL, patients = NULL)
 
   Data frame with one row per fracture site and columns `pat_id`, `side`
   (`"left"` / `"right"`), `rib` (1-12), `area` (`"anterior"`,
-  `"lateral"` or `"posterior"`) and, for `ribscore()`, `displaced`
-  (logical: bicortically displaced).
+  `"lateral"` or `"posterior"`) and, for `ribscore()`, `displaced`:
+  bicortically displaced, as logical, 0/1, yes/no, or the CWIS
+  categories of
+  [`cwis_displacement()`](https://cttir.github.io/thoraximagR/reference/cwis_displacement.md)
+  (only `"displaced"`, no contact between the fragments, counts).
+  Missing values in `pat_id`, `side`, `rib` or `area` are an error; a
+  missing `displaced` makes the displacement criterion `NA` unless three
+  displaced fractures are known anyway.
 
 - patients:
 
@@ -39,14 +45,17 @@ ribscore(fractures, flail = NULL, patients = NULL)
 ## Value
 
 Tibble with one row per patient. `rib_summary()`: `pat_id`,
-`n_fractures`, `n_ribs`, `bilateral`, `first_rib`, `all_areas`,
-`n_displaced`. `flail_segment()`: `pat_id`, `flail_left`, `flail_right`,
+`n_fractures` (fracture sites), `n_ribs` (fractured ribs),
+`n_ribs_left`, `n_ribs_right`, `n_segmental` (ribs broken in two or more
+places), `bilateral`, `first_rib`, `all_areas`, `n_displaced` (`NA` if
+any displacement is unknown) and `n_displaced_min` (the known displaced
+fractures). `flail_segment()`: `pat_id`, `flail_left`, `flail_right`,
 `flail`. `ribscore()`: `pat_id`, the six criteria (logical) and
 `ribscore`.
 
 ## Details
 
-1.  six or more rib fractures,
+1.  six or more distinct fractured ribs (side and rib number),
 
 2.  bilateral rib fractures,
 
@@ -81,10 +90,12 @@ fx <- data.frame(
   displaced = c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, FALSE)
 )
 rib_summary(fx)
-#> # A tibble: 1 × 7
-#>   pat_id n_fractures n_ribs bilateral first_rib all_areas n_displaced
-#>   <chr>        <int>  <int> <lgl>     <lgl>     <lgl>           <int>
-#> 1 P1               7      4 FALSE     TRUE      TRUE                3
+#> # A tibble: 1 × 11
+#>   pat_id n_fractures n_ribs n_ribs_left n_ribs_right n_segmental bilateral
+#>   <chr>        <int>  <int>       <int>        <int>       <int> <lgl>    
+#> 1 P1               7      4           4            0           3 FALSE    
+#> # ℹ 4 more variables: first_rib <lgl>, all_areas <lgl>, n_displaced <int>,
+#> #   n_displaced_min <int>
 flail_segment(fx)
 #> # A tibble: 1 × 4
 #>   pat_id flail_left flail_right flail
@@ -94,6 +105,6 @@ ribscore(fx)
 #> # A tibble: 1 × 8
 #>   pat_id six_or_more bilateral flail three_displaced first_rib all_areas
 #>   <chr>  <lgl>       <lgl>     <lgl> <lgl>           <lgl>     <lgl>    
-#> 1 P1     TRUE        FALSE     TRUE  TRUE            TRUE      TRUE     
+#> 1 P1     FALSE       FALSE     TRUE  TRUE            TRUE      TRUE     
 #> # ℹ 1 more variable: ribscore <int>
 ```

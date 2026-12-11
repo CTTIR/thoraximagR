@@ -14,7 +14,8 @@ lesion_volumes(
   labels = thx_labels("thoraximagR"),
   pixdim = NULL,
   min_voxels = 1L,
-  connectivity = 26L
+  connectivity = 26L,
+  components = TRUE
 )
 ```
 
@@ -44,6 +45,12 @@ lesion_volumes(
 
   Integer. 26 (default), 18 or 6; see
   [`label_components()`](https://cttir.github.io/thoraximagR/reference/label_components.md).
+
+- components:
+
+  Logical. Count connected components (default `TRUE`). Set `FALSE` for
+  fast volume-only cohort analysis; component columns are then `NA`,
+  while voxel counts and volumes remain exact.
 
 ## Value
 

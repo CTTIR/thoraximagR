@@ -33,12 +33,12 @@ Updated QC log tibble.
 qc <- create_qc_log()
 entry <- tibble::tibble(
   pat_id = "THX001", session = "ses-01", rater = "RH",
-  date = Sys.Date(), seg_type = "sc", quality = "good", notes = ""
+  date = Sys.Date(), seg_type = "manual", quality = "good", notes = ""
 )
 qc <- update_qc_log(qc, entry)
 qc
 #> # A tibble: 1 × 7
 #>   pat_id session rater date       seg_type quality notes
 #>   <chr>  <chr>   <chr> <date>     <chr>    <chr>   <chr>
-#> 1 THX001 ses-01  RH    2026-12-10 sc       good    ""   
+#> 1 THX001 ses-01  RH    2026-12-11 manual   good    ""   
 ```

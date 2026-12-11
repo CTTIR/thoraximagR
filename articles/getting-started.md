@@ -14,7 +14,8 @@ Everything runs in R; no external tool and no patient data is needed.
 
 `thx_example("chest_trauma")` is a CT drawn from geometric shapes with a
 right anterior pneumothorax, a left haemothorax, a contusion of the left
-lower lobe with a laceration, fractures of left ribs 5 to 7,
+lower lobe (consolidated at its core, ground glass at its rim) with a
+laceration, fractures of left ribs 5 to 7 and right rib 9,
 pneumomediastinum and subcutaneous emphysema. Each injury is labelled in
 a mask (see
 [`thx_labels()`](https://cttir.github.io/thoraximagR/reference/thx_labels.md)),
@@ -66,7 +67,7 @@ vols
 #> 2     2 HTX              9730    525.              1     525.  
 #> 3     3 contusion       12785    690.              1     690.  
 #> 4     4 laceration         78      4.21            1       4.21
-#> 5     5 rib fracture      264     14.3             6       2.7 
+#> 5     5 rib fracture      316     17.1             7       2.81
 #> 6     6 PM                 52      2.81            1       2.81
 #> 7     7 SCE               858     46.3             1      46.3
 plot_lesion_volumes(vols)
@@ -89,7 +90,7 @@ truth[truth$phantom == "chest_trauma", ]
 #> 2 chest_trauma HTX             525.  
 #> 3 chest_trauma contusion       690.  
 #> 4 chest_trauma laceration        4.21
-#> 5 chest_trauma rib fracture     14.3 
+#> 5 chest_trauma rib fracture     17.1 
 #> 6 chest_trauma PM                2.81
 #> 7 chest_trauma SCE              46.3 
 #> 8 chest_trauma right lung     1539.  
@@ -104,28 +105,67 @@ normally aerated, poorly aerated and non-aerated compartments:
 ``` r
 
 aer <- lung_aeration(ct, lungs, by_label = TRUE)
-aer$side <- c("1" = "right lung", "2" = "left lung")[as.character(aer$label)]
-ggplot(aer, aes(side, percent, fill = compartment)) +
+aer[, c("lung", "compartment", "volume_ml", "percent")]
+#> # A tibble: 8 × 4
+#>   lung       compartment      volume_ml percent
+#>   <chr>      <chr>                <dbl>   <dbl>
+#> 1 right lung hyperinflated        128.     8.29
+#> 2 right lung normally aerated    1412.    91.7 
+#> 3 right lung poorly aerated         0      0   
+#> 4 right lung non-aerated            0      0   
+#> 5 left lung  hyperinflated         72.8    4.90
+#> 6 left lung  normally aerated     725.    48.7 
+#> 7 left lung  poorly aerated       662.    44.5 
+#> 8 left lung  non-aerated           27.5    1.85
+ggplot(aer, aes(lung, percent, fill = compartment)) +
   geom_col() +
+  scale_fill_manual(values = c("hyperinflated" = "#4DABF7",
+                               "normally aerated" = "#69DB7C",
+                               "poorly aerated" = "#FFA94D",
+                               "non-aerated" = "#F03E3E")) +
   labs(x = NULL, y = "Share of lung volume (%)", fill = NULL) +
   theme_thx()
 ```
 
 ![](getting-started_files/figure-html/aeration-1.png)
 
-The left lung’s poorly aerated share is the contusion. Contusion volume
-in percent of total lung volume is the measure behind the CT grades of
-Wagner et al. (1988) and the severity threshold of Miller et al. (2001).
-With a contusion mask:
+The aeration map shows where the compartments lie, and the attenuation
+histogram how the left lung’s contusion shifts its distribution towards
+0 HU:
 
 ``` r
 
-contusion_percent(ct, lungs, mask, method = "mask", label = 3)
-#> # A tibble: 1 × 8
-#>   method hu_from hu_to lung_ml contusion_ml percent grade_wagner severe_miller
-#>   <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl> <ord>        <lgl>        
-#> 1 mask        NA    NA   3027.         690.    22.8 II           TRUE
+plot_aeration_map(ct, lungs)
 ```
+
+![](getting-started_files/figure-html/aeration-map-1.png)
+
+``` r
+
+plot_hu_histogram(ct, lungs, by_label = TRUE)
+```
+
+![](getting-started_files/figure-html/histogram-1.png)
+
+The left lung’s poorly and non-aerated share is the contusion. Contusion
+volume in percent of total lung volume is the measure behind the CT
+grades of Wagner et al. (1988) and the severity threshold of Miller et
+al. (2001). With a contusion mask:
+
+``` r
+
+contusion_percent(ct, lungs, mask, label = 3, by_label = TRUE)
+#> # A tibble: 3 × 10
+#>   lung       method hu_from hu_to lung_ml contusion_ml percent missing_ml
+#>   <chr>      <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl>      <dbl>
+#> 1 both       mask        NA    NA   3027.         690.    22.8          0
+#> 2 right lung mask        NA    NA   1539.           0      0            0
+#> 3 left lung  mask        NA    NA   1488.         690.    46.4          0
+#> # ℹ 2 more variables: grade_wagner <ord>, severe_miller <lgl>
+```
+
+The mask holds several classes, so the contusion label (3) is named; the
+grades apply to both lungs together.
 
 Without a mask, attenuation gives a crude surrogate. The HU range is a
 choice that must be reported, because it also counts atelectasis and
@@ -134,10 +174,11 @@ aspiration:
 ``` r
 
 contusion_percent(ct, lungs, method = "hu", hu_range = c(-500, 100))
-#> # A tibble: 1 × 8
-#>   method hu_from hu_to lung_ml contusion_ml percent grade_wagner severe_miller
-#>   <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl> <ord>        <lgl>        
-#> 1 hu        -500   100   3027.         690.    22.8 II           TRUE
+#> # A tibble: 1 × 10
+#>   lung  method hu_from hu_to lung_ml contusion_ml percent missing_ml
+#>   <chr> <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl>      <dbl>
+#> 1 both  hu        -500   100   3027.         690.    22.8          0
+#> # ℹ 2 more variables: grade_wagner <ord>, severe_miller <lgl>
 ```
 
 ## Rib fractures
@@ -149,20 +190,23 @@ from fracture masks. The phantom’s table:
 
 fx <- thx_example_truth("fractures")
 fx
-#> # A tibble: 6 × 5
-#>   pat_id       side    rib area     displaced
-#>   <chr>        <chr> <dbl> <chr>    <lgl>    
-#> 1 chest_trauma left      5 lateral  TRUE     
-#> 2 chest_trauma left      5 anterior FALSE    
-#> 3 chest_trauma left      6 lateral  TRUE     
-#> 4 chest_trauma left      6 anterior FALSE    
-#> 5 chest_trauma left      7 lateral  TRUE     
-#> 6 chest_trauma left      7 anterior FALSE
+#> # A tibble: 7 × 5
+#>   pat_id       side    rib area      displaced
+#>   <chr>        <chr> <dbl> <chr>     <lgl>    
+#> 1 chest_trauma left      5 lateral   TRUE     
+#> 2 chest_trauma left      5 anterior  FALSE    
+#> 3 chest_trauma left      6 lateral   TRUE     
+#> 4 chest_trauma left      6 anterior  FALSE    
+#> 5 chest_trauma left      7 lateral   TRUE     
+#> 6 chest_trauma left      7 anterior  FALSE    
+#> 7 chest_trauma right     9 posterior FALSE
 rib_summary(fx)
-#> # A tibble: 1 × 7
-#>   pat_id       n_fractures n_ribs bilateral first_rib all_areas n_displaced
-#>   <chr>              <int>  <int> <lgl>     <lgl>     <lgl>           <int>
-#> 1 chest_trauma           6      3 FALSE     FALSE     FALSE               3
+#> # A tibble: 1 × 11
+#>   pat_id       n_fractures n_ribs n_ribs_left n_ribs_right n_segmental bilateral
+#>   <chr>              <int>  <int>       <int>        <int>       <int> <lgl>    
+#> 1 chest_trauma           7      4           3            1           3 TRUE     
+#> # ℹ 4 more variables: first_rib <lgl>, all_areas <lgl>, n_displaced <int>,
+#> #   n_displaced_min <int>
 flail_segment(fx)
 #> # A tibble: 1 × 4
 #>   pat_id       flail_left flail_right flail
@@ -172,13 +216,27 @@ ribscore(fx)
 #> # A tibble: 1 × 8
 #>   pat_id       six_or_more bilateral flail three_displaced first_rib all_areas
 #>   <chr>        <lgl>       <lgl>     <lgl> <lgl>           <lgl>     <lgl>    
-#> 1 chest_trauma TRUE        FALSE     TRUE  TRUE            FALSE     FALSE    
+#> 1 chest_trauma FALSE       TRUE      TRUE  TRUE            FALSE     TRUE     
 #> # ℹ 1 more variable: ribscore <int>
 ```
 
-Three adjacent ribs broken in two places make a flail segment, so three
-criteria of the RibScore are met: six or more fractures, flail chest and
-three or more displaced fractures.
+Three adjacent ribs broken in two places make a flail segment. With the
+fracture of right rib 9 the fractures are bilateral and lie in all three
+areas. Four of the six RibScore criteria are met: only four distinct
+ribs are fractured, and rib 1 is intact. Seven fracture sites do not
+satisfy the six-fractured-ribs criterion. The chart shows the pattern at
+a glance:
+
+``` r
+
+plot_rib_chart(fx)
+```
+
+![](getting-started_files/figure-html/rib-chart-1.png)
+
+See
+[`vignette("rib-fractures")`](https://cttir.github.io/thoraximagR/articles/rib-fractures.md)
+for displacement, flail segments and the link to the Chest Trauma Score.
 
 ## Pleural space
 
@@ -212,7 +270,7 @@ ards_berlin(pf)
 #> Levels: none < mild < moderate < severe
 ards_global(pf = pf)
 #> [1] mild     moderate severe  
-#> Levels: none < mild < moderate < severe
+#> Levels: none mild moderate severe ARDS
 blast_lung_severity(pf, infiltrates = c("localised", "diffuse", "bilateral_diffuse"))
 #> [1] mild     moderate moderate
 #> Levels: mild < moderate < severe
@@ -233,3 +291,12 @@ iss(pts)
 niss(data.frame(a1 = 4, a2 = 3, a3 = 3, a4 = 2))
 #> [1] 34
 ```
+
+## Further reading
+
+- [`vignette("rib-fractures")`](https://cttir.github.io/thoraximagR/articles/rib-fractures.md):
+  fracture tables, displacement and rib scores.
+- [`vignette("clinical-scores")`](https://cttir.github.io/thoraximagR/articles/clinical-scores.md):
+  oxygenation, ARDS, SOFA, Murray, RTS and TRISS.
+- The article *3D and interactive figures* on the package website shows
+  surfaces, rotatable scenes and the offline slice viewer.

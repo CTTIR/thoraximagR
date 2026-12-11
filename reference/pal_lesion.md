@@ -3,8 +3,8 @@
 A colour for each lesion class of
 [`thx_labels()`](https://cttir.github.io/thoraximagR/reference/thx_labels.md),
 chosen to be told apart on a grey CT and by readers with colour-vision
-deficiency (based on the Okabe-Ito palette). Also `lung` for lung masks
-and `resolved`, `stable` and `new` for follow-up comparisons.
+deficiency (based on the Okabe-Ito palette). Also `lung`, `right lung`
+and `left lung` for lung masks.
 
 ## Usage
 
@@ -36,8 +36,8 @@ ggplot2 scales.
 pal_lesion()
 #>          PTX          HTX    contusion   laceration rib fracture           PM 
 #>    "#56B4E9"    "#D55E00"    "#E69F00"    "#CC79A7"    "#F0E442"    "#0072B2" 
-#>          SCE         lung     resolved       stable          new 
-#>    "#009E73"    "#999999"    "#0072B2"    "#F0E442"    "#D55E00" 
+#>          SCE         lung   right lung    left lung 
+#>    "#009E73"    "#999999"    "#B8B8B8"    "#7A7A7A" 
 library(ggplot2)
 vols <- data.frame(name = c("PTX", "HTX", "contusion"), volume_ml = c(120, 350, 410))
 ggplot(vols, aes(name, volume_ml, fill = name)) +

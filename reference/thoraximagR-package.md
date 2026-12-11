@@ -22,10 +22,12 @@ syndrome (Matthay et al. (2024)
 ), the blast lung injury classification of Pizov et al. (1999)
 [doi:10.1378/chest.115.1.165](https://doi.org/10.1378/chest.115.1.165) ,
 and the Injury Severity Score and New Injury Severity Score. Reads NIfTI
-and DICOM in pure R, plots slices with injury masks, records quality
-control and catalogues open chest imaging datasets. Synthetic chest CT
-phantoms with known injuries let every example run without external
-tools or patient data.
+and DICOM in pure R, draws slices, projections, aeration maps, rib
+fracture charts and 3D surfaces of injuries and thoracic anatomy, with
+interactive viewers, records quality control and catalogues open chest
+imaging datasets. Synthetic chest CT phantoms with known injuries and a
+label map of real thoracic anatomy let every example run without
+external tools or patient data.
 
 ## See also
 

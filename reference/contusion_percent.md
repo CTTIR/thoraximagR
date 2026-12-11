@@ -14,6 +14,8 @@ contusion_percent(
   method = c("mask", "hu"),
   hu_range = c(-500, 100),
   label = NULL,
+  by_label = FALSE,
+  labels = thx_labels("lungs"),
   pixdim = NULL
 )
 ```
@@ -27,14 +29,15 @@ contusion_percent(
 
 - lung_mask:
 
-  Lung mask on the same grid; every non-zero voxel counts as lung. With
-  `by_label = TRUE` each label is reported separately (e.g. 1 = right, 2
-  = left lung).
+  Lung mask on the same physical grid (dimensions and voxel-to-world
+  matrix) as `ct`; a plain array takes the grid of `ct`. Integer values;
+  every non-zero voxel counts as lung. With `by_label = TRUE` each label
+  is reported separately.
 
 - contusion:
 
-  Contusion mask (for `method = "mask"`): every non-zero voxel counts,
-  or only `label` if given.
+  Contusion mask or label map (for `method = "mask"`) on the grid of
+  `ct`.
 
 - method:
 
@@ -47,22 +50,42 @@ contusion_percent(
 
 - label:
 
-  Optional integer: the contusion label in `contusion`, e.g. 3 for
-  [`thx_labels()`](https://cttir.github.io/thoraximagR/reference/thx_labels.md).
+  Integer: the contusion label in `contusion`. Needed when `contusion`
+  holds more than one non-zero value.
+
+- by_label:
+
+  Logical. Report each lung of `lung_mask` separately (the percent of
+  that lung), plus both lungs together. Default `FALSE`.
+
+- labels:
+
+  Tibble with `label` and `name` used to name the lungs with
+  `by_label = TRUE`. Default
+  [`thx_labels()`](https://cttir.github.io/thoraximagR/reference/thx_labels.md)
+  scheme `"lungs"` (1 right, 2 left).
 
 - pixdim:
 
-  Numeric vector of length 3 (mm), for plain arrays.
+  Numeric vector of length 3 (mm), for a plain array `ct`.
 
 ## Value
 
-Tibble with `method`, `hu_from`, `hu_to`, `lung_ml`, `contusion_ml`,
-`percent`, `grade_wagner` and `severe_miller`.
+Tibble with `lung` (`"both"` or the lung name), `method`, `hu_from`,
+`hu_to`, `lung_ml`, `contusion_ml`, `percent`, `missing_ml`,
+`grade_wagner` and `severe_miller`. `contusion_ml` is the observed
+positive volume. If attenuation (HU method) or contusion labels (mask
+method) are missing inside the lung, `percent` and grades are `NA`,
+rather than treating unknown voxels as uninjured. The grades are defined
+for both lungs together.
 
 ## Details
 
 - `method = "mask"`: from a contusion mask (manual or automatic), the
-  voxels of `contusion` inside the lung mask.
+  voxels of `label` in `contusion`. A mask with a single non-zero value
+  needs no `label`; a label map with several classes (such as
+  [`thx_labels()`](https://cttir.github.io/thoraximagR/reference/thx_labels.md),
+  where contusion is 3) needs it.
 
 - `method = "hu"`: from attenuation, the voxels inside the lung mask
   whose HU lies in `hu_range` (default -500 to +100 HU, the poorly and
@@ -72,8 +95,9 @@ Tibble with `method`, `hu_from`, `hu_to`, `lung_ml`, `contusion_ml`,
   standard threshold, so the range must be reported with the result.
 
 The lung mask must include the contused, dense lung; masks from tools
-trained on healthy lungs may leave it out. The lung volume excludes
-pneumothorax and pleural fluid.
+trained on healthy lungs may leave it out. With `method = "mask"`,
+contusion voxels outside the lung mask are added to the lung volume. The
+lung volume excludes pneumothorax and pleural fluid.
 
 ## See also
 
@@ -86,14 +110,24 @@ pneumothorax and pleural fluid.
 ct <- thx_example("chest_trauma")
 lungs <- thx_example("chest_trauma", "lungs")
 mask <- thx_example("chest_trauma", "mask")
-contusion_percent(ct, lungs, mask, method = "mask", label = 3)
-#> # A tibble: 1 × 8
-#>   method hu_from hu_to lung_ml contusion_ml percent grade_wagner severe_miller
-#>   <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl> <ord>        <lgl>        
-#> 1 mask        NA    NA   3027.         690.    22.8 II           TRUE         
+contusion_percent(ct, lungs, mask, label = 3)
+#> # A tibble: 1 × 10
+#>   lung  method hu_from hu_to lung_ml contusion_ml percent missing_ml
+#>   <chr> <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl>      <dbl>
+#> 1 both  mask        NA    NA   3027.         690.    22.8          0
+#> # ℹ 2 more variables: grade_wagner <ord>, severe_miller <lgl>
+contusion_percent(ct, lungs, mask, label = 3, by_label = TRUE)
+#> # A tibble: 3 × 10
+#>   lung       method hu_from hu_to lung_ml contusion_ml percent missing_ml
+#>   <chr>      <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl>      <dbl>
+#> 1 both       mask        NA    NA   3027.         690.    22.8          0
+#> 2 right lung mask        NA    NA   1539.           0      0            0
+#> 3 left lung  mask        NA    NA   1488.         690.    46.4          0
+#> # ℹ 2 more variables: grade_wagner <ord>, severe_miller <lgl>
 contusion_percent(ct, lungs, method = "hu")
-#> # A tibble: 1 × 8
-#>   method hu_from hu_to lung_ml contusion_ml percent grade_wagner severe_miller
-#>   <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl> <ord>        <lgl>        
-#> 1 hu        -500   100   3027.         690.    22.8 II           TRUE         
+#> # A tibble: 1 × 10
+#>   lung  method hu_from hu_to lung_ml contusion_ml percent missing_ml
+#>   <chr> <chr>    <dbl> <dbl>   <dbl>        <dbl>   <dbl>      <dbl>
+#> 1 both  hu        -500   100   3027.         690.    22.8          0
+#> # ℹ 2 more variables: grade_wagner <ord>, severe_miller <lgl>
 ```

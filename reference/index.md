@@ -16,13 +16,21 @@
 
 - [`lung_aeration()`](https://cttir.github.io/thoraximagR/reference/lung_aeration.md)
   : Lung Aeration Compartments on CT
+- [`lung_density()`](https://cttir.github.io/thoraximagR/reference/lung_density.md)
+  : Lung Attenuation Summary
+- [`thoracic_summary()`](https://cttir.github.io/thoraximagR/reference/thoracic_summary.md)
+  : One-Scan Thoracic Imaging Summary
+- [`mask_area()`](https://cttir.github.io/thoraximagR/reference/mask_area.md)
+  : Area of a Two-Dimensional Mask
 - [`contusion_percent()`](https://cttir.github.io/thoraximagR/reference/contusion_percent.md)
   : Pulmonary Contusion Volume in Percent of Lung Volume
+- [`lung_label_map()`](https://cttir.github.io/thoraximagR/reference/lung_label_map.md)
+  : Build a Lung or Lobe Label Map from TotalSegmentator Masks
 
 ## Injury volumes
 
 - [`thx_labels()`](https://cttir.github.io/thoraximagR/reference/thx_labels.md)
-  : Thoracic Injury Label Scheme
+  : Label Schemes
 - [`lesion_volumes()`](https://cttir.github.io/thoraximagR/reference/lesion_volumes.md)
   : Lesion Volumes from a Label Map
 - [`label_components()`](https://cttir.github.io/thoraximagR/reference/label_components.md)
@@ -103,6 +111,14 @@
 
 - [`plot_slice()`](https://cttir.github.io/thoraximagR/reference/plot_slice.md)
   : Plot an Image Slice with an Optional Lesion Mask
+- [`plot_projection()`](https://cttir.github.io/thoraximagR/reference/plot_projection.md)
+  : Projection Images: MinIP, MIP and Mean
+- [`plot_aeration_map()`](https://cttir.github.io/thoraximagR/reference/plot_aeration_map.md)
+  : Aeration Map of a CT Slice
+- [`plot_hu_histogram()`](https://cttir.github.io/thoraximagR/reference/plot_hu_histogram.md)
+  : Attenuation Histogram of the Lungs
+- [`plot_rib_chart()`](https://cttir.github.io/thoraximagR/reference/plot_rib_chart.md)
+  : Rib Fracture Chart
 - [`plot_lesion_volumes()`](https://cttir.github.io/thoraximagR/reference/plot_lesion_volumes.md)
   : Plot Lesion Volumes
 - [`pal_lesion()`](https://cttir.github.io/thoraximagR/reference/pal_lesion.md)
@@ -112,11 +128,22 @@
 - [`theme_thx()`](https://cttir.github.io/thoraximagR/reference/theme_thx.md)
   : Publication Theme
 
+## 3D and interactive
+
+- [`injury_mesh()`](https://cttir.github.io/thoraximagR/reference/injury_mesh.md)
+  : Surface Meshes of Injuries and Thoracic Structures
+- [`plot_injury_3d()`](https://cttir.github.io/thoraximagR/reference/plot_injury_3d.md)
+  : Draw a Shaded Static View of Surface Meshes
+- [`view_3d()`](https://cttir.github.io/thoraximagR/reference/view_3d.md)
+  : Rotate Surface Meshes Interactively
+- [`view_thorax()`](https://cttir.github.io/thoraximagR/reference/view_thorax.md)
+  : Explore Linked Slices and 3D Surfaces Offline
+
 ## Teaching and data
 
 - [`thx_example()`](https://cttir.github.io/thoraximagR/reference/thx_example.md)
   [`thx_example_truth()`](https://cttir.github.io/thoraximagR/reference/thx_example.md)
-  : Example Chest CT Phantoms
+  : Example Chest CT Phantoms and Thoracic Anatomy
 - [`thx_datasets()`](https://cttir.github.io/thoraximagR/reference/thx_datasets.md)
   : Chest Imaging Datasets for Research and Teaching
 - [`download_dataset()`](https://cttir.github.io/thoraximagR/reference/download_dataset.md)
@@ -126,6 +153,10 @@
 
 ## Tools
 
+- [`totalseg_chest()`](https://cttir.github.io/thoraximagR/reference/totalseg_chest.md)
+  [`totalseg_effusion()`](https://cttir.github.io/thoraximagR/reference/totalseg_chest.md)
+  [`lungmask_segment()`](https://cttir.github.io/thoraximagR/reference/totalseg_chest.md)
+  : Segment the Chest with TotalSegmentator or lungmask
 - [`check_totalseg()`](https://cttir.github.io/thoraximagR/reference/check_tools.md)
   [`check_lungmask()`](https://cttir.github.io/thoraximagR/reference/check_tools.md)
   [`check_dcm2niix()`](https://cttir.github.io/thoraximagR/reference/check_tools.md)

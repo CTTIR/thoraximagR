@@ -15,7 +15,7 @@ triss(
   iss_value,
   age,
   mechanism = "blunt",
-  coefficients = "mtos1990"
+  coefficients = "mtos1987"
 )
 ```
 
@@ -57,8 +57,8 @@ triss(
 
 - coefficients:
 
-  `"mtos1990"`, `"revised1995"` or a named numeric vector with `b0`,
-  `b1`, `b2`, `b3`.
+  `"mtos1987"`, `"champion1990"`, `"revised1995"` or a named numeric
+  vector with `b0`, `b1`, `b2`, `b3`.
 
 ## Value
 
@@ -79,17 +79,21 @@ vector of survival probabilities.
 `triss()` gives the probability of survival of the TRISS method (Boyd et
 al. 1987), \\P_s = 1 / (1 + e^{-b})\\ with \\b = b_0 + b_1
 \mathrm{RTS} + b_2 \mathrm{ISS} + b_3 \mathrm{AgeIndex}\\, where the age
-index is 1 from 55 years on. Two coefficient sets are built in: the MTOS
-1990 set (`"mtos1990"`, default) and the revised 1995 set
-(`"revised1995"`):
+index is 1 from 55 years on. Coefficient sets are named explicitly: the
+early MTOS weights (`"mtos1987"`, default), Champion 1990
+(`"champion1990"`) and the revised 1995 set (`"revised1995"`). The
+former name `"mtos1990"` is a deprecated alias for the early weights; it
+does not select the distinct Champion 1990 coefficients.
 
-|             |             |         |        |         |         |
-|-------------|-------------|---------|--------|---------|---------|
-| Set         | Mechanism   | b0      | b1     | b2      | b3      |
-| mtos1990    | blunt       | -1.2470 | 0.9544 | -0.0768 | -1.9052 |
-| mtos1990    | penetrating | -0.6029 | 1.1430 | -0.1516 | -2.6676 |
-| revised1995 | blunt       | -0.4499 | 0.8085 | -0.0835 | -1.7430 |
-| revised1995 | penetrating | -2.5355 | 0.9934 | -0.0651 | -1.1360 |
+|              |             |         |        |         |         |
+|--------------|-------------|---------|--------|---------|---------|
+| Set          | Mechanism   | b0      | b1     | b2      | b3      |
+| mtos1987     | blunt       | -1.2470 | 0.9544 | -0.0768 | -1.9052 |
+| mtos1987     | penetrating | -0.6029 | 1.1430 | -0.1516 | -2.6676 |
+| champion1990 | blunt       | -1.3054 | 0.9756 | -0.0807 | -1.9829 |
+| champion1990 | penetrating | -1.8973 | 1.0069 | -0.0885 | -1.1422 |
+| revised1995  | blunt       | -0.4499 | 0.8085 | -0.0835 | -1.7430 |
+| revised1995  | penetrating | -2.5355 | 0.9934 | -0.0651 | -1.1360 |
 
 Patients younger than 15 years get the blunt coefficients whatever the
 mechanism. The coefficients were taken from reprints of the original
@@ -104,6 +108,15 @@ Score. *Journal of Trauma* 29(5):623-629.
 
 Boyd CR, Tolson MA, Copes WS (1987). Evaluating trauma care: the TRISS
 method. *Journal of Trauma* 27(4):370-378.
+
+Champion HR, Copes WS, Sacco WJ, et al. (1990). The Major Trauma Outcome
+Study: establishing national norms for trauma care. *Journal of Trauma*
+30(11):1356-1365. (Coefficients `"champion1990"`.)
+
+Champion HR, Sacco WJ, Copes WS (1995). Injury severity scoring again.
+*Journal of Trauma* 38(1):94-95.
+[doi:10.1097/00005373-199501000-00024](https://doi.org/10.1097/00005373-199501000-00024)
+(Coefficients `"revised1995"`.)
 
 ## Examples
 

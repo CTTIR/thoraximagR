@@ -34,14 +34,15 @@ contusion_severe_miller(percent)
 
 ## References
 
-Wagner RB, Crawford WO Jr, Schimpf PP (1988). Classification of
-parenchymal injuries of the lung. *Journal of Computed Tomography*
-12(4):270-281.
+Wagner RB, Crawford WO, Schimpf PP, Jamieson PM, Rao KC (1988).
+Quantitation and pattern of parenchymal lung injury in blunt chest
+trauma: diagnostic and therapeutic implications. *Journal of Computed
+Tomography* 12(4):270-281.
 [doi:10.1016/0149-936X(88)90084-7](https://doi.org/10.1016/0149-936X%2888%2990084-7)
 
 Miller PR, Croce MA, Bee TK, et al. (2001). ARDS after pulmonary
 contusion: accurate measurement of contusion volume identifies high-risk
-patients. *Journal of Trauma* 51(2):223-228.
+patients. *Journal of Trauma* 51(2):223-230.
 [doi:10.1097/00005373-200108000-00003](https://doi.org/10.1097/00005373-200108000-00003)
 
 ## Examples

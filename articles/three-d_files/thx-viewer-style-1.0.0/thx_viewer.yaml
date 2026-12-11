@@ -1,0 +1,5 @@
+dependencies:
+  - name: thx-viewer-style
+    version: 1.0.0
+    src: htmlwidgets
+    stylesheet: thx_viewer.css

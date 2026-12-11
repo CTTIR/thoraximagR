@@ -56,6 +56,10 @@ clean_lesion_mask(
 
 A `thx_image` with the cleaned label map. Its attribute `removed` is a
 tibble with, per label, the number of components and the volume removed.
+`volume_clipped_ml` records region-mask clipping; `volume_filtered_ml`
+and `components_removed` describe subsequent small-component filtering.
+`volume_removed_ml` is their sum, including labels removed entirely by
+clipping.
 
 ## Examples
 
@@ -63,12 +67,14 @@ tibble with, per label, the number of components and the volume removed.
 m <- array(0L, c(30, 30, 10))
 m[5:15, 5:15, 3:6] <- 3L          # a contusion
 m[25, 25, 8] <- 3L                # a speck
-m[20:21, 2:3, 2] <- 5L            # a small SAH focus
+m[20:21, 2:3, 2] <- 5L            # a small rib fracture focus
 out <- clean_lesion_mask(m, min_ml = c(contusion = 0.05), pixdim = c(1, 1, 1))
 attr(out, "removed")
-#> # A tibble: 2 × 5
-#>   label name         min_ml components_removed volume_removed_ml
-#>   <int> <chr>         <dbl>              <int>             <dbl>
-#> 1     3 contusion      0.05                  1             0.001
-#> 2     5 rib fracture   0                     0             0    
+#> # A tibble: 2 × 9
+#>   label name         min_ml components_removed volume_before_ml volume_after_ml
+#>   <int> <chr>         <dbl>              <int>            <dbl>           <dbl>
+#> 1     3 contusion      0.05                  1            0.485           0.484
+#> 2     5 rib fracture   0                     0            0.004           0.004
+#> # ℹ 3 more variables: volume_clipped_ml <dbl>, volume_filtered_ml <dbl>,
+#> #   volume_removed_ml <dbl>
 ```

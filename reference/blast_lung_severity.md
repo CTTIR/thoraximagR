@@ -22,11 +22,12 @@ blast_lung_severity(
 - infiltrates:
 
   Character or `NA`. `"localised"`, `"diffuse"` (unilateral or
-  bilateral) or `"bilateral_diffuse"`. Optional.
+  bilateral) or `"bilateral_diffuse"`. Optional; `"localized"` is
+  accepted.
 
 - bronchopleural_fistula:
 
-  Logical. Optional, default `FALSE`.
+  Logical, 0/1 or yes/no. Optional, default `FALSE`.
 
 ## Value
 

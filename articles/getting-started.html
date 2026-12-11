@@ -17,7 +17,8 @@
 <link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting started: measuring thoracic injuries on CT">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Getting started: measuring thoracic injuries on CT">
 <meta name="theme-color" content="#1565c0">
 <!-- Package browser icons -->
 <link rel="icon" type="image/x-icon" href="../favicon.ico?v=3003119aa5cc">
@@ -36,7 +37,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">thoraximagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +55,13 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started: measuring thoracic injuries on CT</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Topics</h6></li>
+    <li><a class="dropdown-item" href="../articles/rib-fractures.html">Rib fractures: patterns, displacement and scores</a></li>
+    <li><a class="dropdown-item" href="../articles/clinical-scores.html">Clinical scores: oxygenation, ARDS and survival</a></li>
+    <li><a class="dropdown-item" href="../articles/quantitative-lung-ct.html">Quantitative lung CT: from a scan to a cohort</a></li>
+    <li><a class="dropdown-item" href="../articles/open-data-validation.html">Open data: measurements, checks and limits</a></li>
+    <li><a class="dropdown-item" href="../articles/three-d.html">3D and interactive figures</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -99,9 +107,10 @@ needed.</p>
 </h2>
 <p><code>thx_example("chest_trauma")</code> is a CT drawn from geometric
 shapes with a right anterior pneumothorax, a left haemothorax, a
-contusion of the left lower lobe with a laceration, fractures of left
-ribs 5 to 7, pneumomediastinum and subcutaneous emphysema. Each injury
-is labelled in a mask (see <code><a href="../reference/thx_labels.html">thx_labels()</a></code>), and a lung mask
+contusion of the left lower lobe (consolidated at its core, ground glass
+at its rim) with a laceration, fractures of left ribs 5 to 7 and right
+rib 9, pneumomediastinum and subcutaneous emphysema. Each injury is
+labelled in a mask (see <code><a href="../reference/thx_labels.html">thx_labels()</a></code>), and a lung mask
 holds the right (1) and left (2) lung.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thx_example.html">thx_example</a></span><span class="op">(</span><span class="st">"chest_trauma"</span><span class="op">)</span></span>
@@ -139,7 +148,7 @@ converts them to millilitres with the voxel size of the image:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 HTX              <span style="text-decoration: underline;">9</span>730    525.              1     525.  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 contusion       <span style="text-decoration: underline;">12</span>785    690.              1     690.  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4 laceration         78      4.21            1       4.21</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 rib fracture      264     14.3             6       2.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 rib fracture      316     17.1             7       2.81</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6 PM                 52      2.81            1       2.81</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>     7 SCE               858     46.3             1      46.3</span></span>
 <span><span class="fu"><a href="../reference/plot_lesion_volumes.html">plot_lesion_volumes</a></span><span class="op">(</span><span class="va">vols</span><span class="op">)</span></span></code></pre></div>
@@ -156,7 +165,7 @@ the measurement can be checked:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> chest_trauma HTX             525.  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> chest_trauma contusion       690.  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> chest_trauma laceration        4.21</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> chest_trauma rib fracture     14.3 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> chest_trauma rib fracture     17.1 </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> chest_trauma PM                2.81</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> chest_trauma SCE              46.3 </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> chest_trauma right lung     <span style="text-decoration: underline;">1</span>539.  </span></span>
@@ -170,54 +179,87 @@ hyperinflated, normally aerated, poorly aerated and non-aerated
 compartments:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">aer</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lung_aeration.html">lung_aeration</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">lungs</span>, by_label <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">aer</span><span class="op">$</span><span class="va">side</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span> <span class="op">=</span> <span class="st">"right lung"</span>, <span class="st">"2"</span> <span class="op">=</span> <span class="st">"left lung"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">aer</span><span class="op">$</span><span class="va">label</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">aer</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">side</span>, <span class="va">percent</span>, fill <span class="op">=</span> <span class="va">compartment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">aer</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lung"</span>, <span class="st">"compartment"</span>, <span class="st">"volume_ml"</span>, <span class="st">"percent"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 4</span></span></span>
+<span><span class="co">#&gt;   lung       compartment      volume_ml percent</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> right lung hyperinflated        128.     8.29</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> right lung normally aerated    <span style="text-decoration: underline;">1</span>412.    91.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> right lung poorly aerated         0      0   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> right lung non-aerated            0      0   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> left lung  hyperinflated         72.8    4.90</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> left lung  normally aerated     725.    48.7 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> left lung  poorly aerated       662.    44.5 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> left lung  non-aerated           27.5    1.85</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">aer</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">lung</span>, <span class="va">percent</span>, fill <span class="op">=</span> <span class="va">compartment</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hyperinflated"</span> <span class="op">=</span> <span class="st">"#4DABF7"</span>,</span>
+<span>                               <span class="st">"normally aerated"</span> <span class="op">=</span> <span class="st">"#69DB7C"</span>,</span>
+<span>                               <span class="st">"poorly aerated"</span> <span class="op">=</span> <span class="st">"#FFA94D"</span>,</span>
+<span>                               <span class="st">"non-aerated"</span> <span class="op">=</span> <span class="st">"#F03E3E"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Share of lung volume (%)"</span>, fill <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_thx.html">theme_thx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="getting-started_files/figure-html/aeration-1.png" class="r-plt" alt="" width="672"></p>
-<p>The left lung’s poorly aerated share is the contusion. Contusion
-volume in percent of total lung volume is the measure behind the CT
-grades of Wagner et al. (1988) and the severity threshold of Miller et
-al. (2001). With a contusion mask:</p>
+<p>The aeration map shows where the compartments lie, and the
+attenuation histogram how the left lung’s contusion shifts its
+distribution towards 0 HU:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/contusion_percent.html">contusion_percent</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">lungs</span>, <span class="va">mask</span>, method <span class="op">=</span> <span class="st">"mask"</span>, label <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 8</span></span></span>
-<span><span class="co">#&gt;   method hu_from hu_to lung_ml contusion_ml percent grade_wagner severe_miller</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;ord&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> mask        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="text-decoration: underline;">3</span>027.         690.    22.8 II           TRUE</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_aeration_map.html">plot_aeration_map</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">lungs</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/aeration-map-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_hu_histogram.html">plot_hu_histogram</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">lungs</span>, by_label <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/histogram-1.png" class="r-plt" alt="" width="672"></p>
+<p>The left lung’s poorly and non-aerated share is the contusion.
+Contusion volume in percent of total lung volume is the measure behind
+the CT grades of Wagner et al. (1988) and the severity threshold of
+Miller et al. (2001). With a contusion mask:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/contusion_percent.html">contusion_percent</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">lungs</span>, <span class="va">mask</span>, label <span class="op">=</span> <span class="fl">3</span>, by_label <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 10</span></span></span>
+<span><span class="co">#&gt;   lung       method hu_from hu_to lung_ml contusion_ml percent missing_ml</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> both       mask        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="text-decoration: underline;">3</span>027.         690.    22.8          0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> right lung mask        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="text-decoration: underline;">1</span>539.           0      0            0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> left lung  mask        <span style="color: #BB0000;">NA</span>    <span style="color: #BB0000;">NA</span>   <span style="text-decoration: underline;">1</span>488.         690.    46.4          0</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: grade_wagner &lt;ord&gt;, severe_miller &lt;lgl&gt;</span></span></span></code></pre></div>
+<p>The mask holds several classes, so the contusion label (3) is named;
+the grades apply to both lungs together.</p>
 <p>Without a mask, attenuation gives a crude surrogate. The HU range is
 a choice that must be reported, because it also counts atelectasis and
 aspiration:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/contusion_percent.html">contusion_percent</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">lungs</span>, method <span class="op">=</span> <span class="st">"hu"</span>, hu_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">500</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 8</span></span></span>
-<span><span class="co">#&gt;   method hu_from hu_to lung_ml contusion_ml percent grade_wagner severe_miller</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;ord&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> hu        -<span style="color: #BB0000;">500</span>   100   <span style="text-decoration: underline;">3</span>027.         690.    22.8 II           TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
+<span><span class="co">#&gt;   lung  method hu_from hu_to lung_ml contusion_ml percent missing_ml</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> both  hu        -<span style="color: #BB0000;">500</span>   100   <span style="text-decoration: underline;">3</span>027.         690.    22.8          0</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: grade_wagner &lt;ord&gt;, severe_miller &lt;lgl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="rib-fractures">Rib fractures<a class="anchor" aria-label="anchor" href="#rib-fractures"></a>
 </h2>
 <p>Rib fractures are recorded as one row per fracture site, by a reader
 or from fracture masks. The phantom’s table:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thx_example.html">thx_example_truth</a></span><span class="op">(</span><span class="st">"fractures"</span><span class="op">)</span></span>
 <span><span class="va">fx</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
-<span><span class="co">#&gt;   pat_id       side    rib area     displaced</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chest_trauma left      5 lateral  TRUE     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> chest_trauma left      5 anterior FALSE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> chest_trauma left      6 lateral  TRUE     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> chest_trauma left      6 anterior FALSE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> chest_trauma left      7 lateral  TRUE     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> chest_trauma left      7 anterior FALSE</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 7 × 5</span></span></span>
+<span><span class="co">#&gt;   pat_id       side    rib area      displaced</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chest_trauma left      5 lateral   TRUE     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> chest_trauma left      5 anterior  FALSE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> chest_trauma left      6 lateral   TRUE     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> chest_trauma left      6 anterior  FALSE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> chest_trauma left      7 lateral   TRUE     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> chest_trauma left      7 anterior  FALSE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> chest_trauma right     9 posterior FALSE</span></span>
 <span><span class="fu"><a href="../reference/rib_summary.html">rib_summary</a></span><span class="op">(</span><span class="va">fx</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
-<span><span class="co">#&gt;   pat_id       n_fractures n_ribs bilateral first_rib all_areas n_displaced</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chest_trauma           6      3 FALSE     FALSE     FALSE               3</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 11</span></span></span>
+<span><span class="co">#&gt;   pat_id       n_fractures n_ribs n_ribs_left n_ribs_right n_segmental bilateral</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chest_trauma           7      4           3            1           3 TRUE     </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 more variables: first_rib &lt;lgl&gt;, all_areas &lt;lgl&gt;, n_displaced &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   n_displaced_min &lt;int&gt;</span></span></span>
 <span><span class="fu"><a href="../reference/rib_summary.html">flail_segment</a></span><span class="op">(</span><span class="va">fx</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
 <span><span class="co">#&gt;   pat_id       flail_left flail_right flail</span></span>
@@ -227,11 +269,19 @@ or from fracture masks. The phantom’s table:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 8</span></span></span>
 <span><span class="co">#&gt;   pat_id       six_or_more bilateral flail three_displaced first_rib all_areas</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chest_trauma TRUE        FALSE     TRUE  TRUE            FALSE     FALSE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chest_trauma FALSE       TRUE      TRUE  TRUE            FALSE     TRUE     </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: ribscore &lt;int&gt;</span></span></span></code></pre></div>
-<p>Three adjacent ribs broken in two places make a flail segment, so
-three criteria of the RibScore are met: six or more fractures, flail
-chest and three or more displaced fractures.</p>
+<p>Three adjacent ribs broken in two places make a flail segment. With
+the fracture of right rib 9 the fractures are bilateral and lie in all
+three areas. Four of the six RibScore criteria are met: only four
+distinct ribs are fractured, and rib 1 is intact. Seven fracture sites
+do not satisfy the six-fractured-ribs criterion. The chart shows the
+pattern at a glance:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_rib_chart.html">plot_rib_chart</a></span><span class="op">(</span><span class="va">fx</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/rib-chart-1.png" class="r-plt" alt="" width="672"></p>
+<p>See <code><a href="../articles/rib-fractures.html">vignette("rib-fractures")</a></code> for displacement, flail
+segments and the link to the Chest Trauma Score.</p>
 </div>
 <div class="section level2">
 <h2 id="pleural-space">Pleural space<a class="anchor" aria-label="anchor" href="#pleural-space"></a>
@@ -239,7 +289,7 @@ chest and three or more displaced fractures.</p>
 <p>Bedside formulas can be compared with the volume measured from the
 mask. The Mergo formula for pleural fluid on CT uses the greatest depth
 and length of the collection:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">htx_ml</span> <span class="op">&lt;-</span> <span class="va">vols</span><span class="op">$</span><span class="va">volume_ml</span><span class="op">[</span><span class="va">vols</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"HTX"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mask <span class="op">=</span> <span class="va">htx_ml</span>, mergo <span class="op">=</span> <span class="fu"><a href="../reference/ptx_light_index.html">htx_volume_mergo</a></span><span class="op">(</span>depth_cm <span class="op">=</span> <span class="fl">5</span>, length_cm <span class="op">=</span> <span class="fl">21</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   mask  mergo </span></span>
@@ -253,7 +303,7 @@ and length of the collection:</p>
 </h2>
 <p>Oxygenation indices feed the ARDS definitions and the blast lung
 injury classification of Pizov et al. (1999):</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pf_ratio.html">pf_ratio</a></span><span class="op">(</span>pao2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">95</span>, <span class="fl">70</span>, <span class="fl">55</span><span class="op">)</span>, fio2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">pf</span></span>
 <span><span class="co">#&gt; [1] 237.50 140.00  68.75</span></span>
@@ -262,7 +312,7 @@ injury classification of Pizov et al. (1999):</p>
 <span><span class="co">#&gt; Levels: none &lt; mild &lt; moderate &lt; severe</span></span>
 <span><span class="fu"><a href="../reference/ards_berlin.html">ards_global</a></span><span class="op">(</span>pf <span class="op">=</span> <span class="va">pf</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] mild     moderate severe  </span></span>
-<span><span class="co">#&gt; Levels: none &lt; mild &lt; moderate &lt; severe</span></span>
+<span><span class="co">#&gt; Levels: none mild moderate severe ARDS</span></span>
 <span><span class="fu"><a href="../reference/blast_lung_severity.html">blast_lung_severity</a></span><span class="op">(</span><span class="va">pf</span>, infiltrates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"localised"</span>, <span class="st">"diffuse"</span>, <span class="st">"bilateral_diffuse"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] mild     moderate moderate</span></span>
 <span><span class="co">#&gt; Levels: mild &lt; moderate &lt; severe</span></span></code></pre></div>
@@ -273,13 +323,28 @@ injury classification of Pizov et al. (1999):</p>
 <p>The Injury Severity Score takes the highest AIS severity per body
 region; the New Injury Severity Score the three most severe injuries
 anywhere:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>head_neck <span class="op">=</span> <span class="fl">0</span>, face <span class="op">=</span> <span class="fl">0</span>, chest <span class="op">=</span> <span class="fl">4</span>, abdomen <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                  extremities <span class="op">=</span> <span class="fl">3</span>, external <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/iss.html">iss</a></span><span class="op">(</span><span class="va">pts</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 29</span></span>
 <span><span class="fu"><a href="../reference/iss.html">niss</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>a1 <span class="op">=</span> <span class="fl">4</span>, a2 <span class="op">=</span> <span class="fl">3</span>, a3 <span class="op">=</span> <span class="fl">3</span>, a4 <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 34</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="further-reading">Further reading<a class="anchor" aria-label="anchor" href="#further-reading"></a>
+</h2>
+<ul>
+<li>
+<code><a href="../articles/rib-fractures.html">vignette("rib-fractures")</a></code>: fracture tables,
+displacement and rib scores.</li>
+<li>
+<code><a href="../articles/clinical-scores.html">vignette("clinical-scores")</a></code>: oxygenation, ARDS, SOFA,
+Murray, RTS and TRISS.</li>
+<li>The article <em>3D and interactive figures</em> on the package
+website shows surfaces, rotatable scenes and the offline slice
+viewer.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

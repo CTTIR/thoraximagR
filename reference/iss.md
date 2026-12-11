@@ -13,10 +13,11 @@ of the squares of the three highest. An AIS of 6 sets either score to
 ``` r
 iss(
   data,
-  regions = c("head_neck", "face", "chest", "abdomen", "extremities", "external")
+  regions = c("head_neck", "face", "chest", "abdomen", "extremities", "external"),
+  unknown = c("na", "ignore")
 )
 
-niss(data, injuries = names(data))
+niss(data, injuries = NULL, unknown = c("na", "ignore"))
 ```
 
 ## Arguments
@@ -33,14 +34,25 @@ niss(data, injuries = names(data))
   Character. The six region columns of `data` for `iss()`. Default
   `c("head_neck", "face", "chest", "abdomen", "extremities", "external")`.
 
+- unknown:
+
+  How to treat AIS 9 (severity unknown): `"na"` (default) gives `NA` for
+  the patient, `"ignore"` scores the known injuries only, which can
+  underestimate the score. A known AIS 6 always gives 75, including when
+  another injury has unknown severity.
+
 - injuries:
 
-  Character. Injury columns for `niss()`. Default: all columns of
-  `data`.
+  Character. Injury columns for `niss()`. Default `NULL`: all numeric
+  columns of `data`, so an identifier column in text form is left out.
+  Recognisable numeric identifier columns cause an error; explicitly
+  select injury columns in clinical tables that contain other numeric
+  variables. The function cannot infer the meaning of arbitrary names.
 
 ## Value
 
-Integer vector, one value per row.
+Integer vector, one value per row. A row with no injury coded (all `NA`)
+gives `NA`, not 0.
 
 ## Details
 
@@ -72,5 +84,7 @@ iss(pts)
 
 inj <- data.frame(a1 = c(4, 3), a2 = c(3, 3), a3 = c(2, 2), a4 = c(1, NA))
 niss(inj)
+#> [1] 29 22
+niss(data.frame(id = c("A", "B"), inj))
 #> [1] 29 22
 ```
