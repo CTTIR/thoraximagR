@@ -1,9 +1,15 @@
 Package: thoraximagR
 Title: Thoracic Injury Analysis: Chest CT Measures, Scores and Formulas
 Version: 0.2.0
-Authors@R: person("R.", "Heller", role = c("aut", "cre", "cph"),
-                   email = "raban.heller@uni-ulm.de",
-      comment = c(affiliation = "Ulm University"))
+Authors@R: c(
+    person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph"), comment = c(affiliation = "Ulm University")),
+    person("Andreas", "Bauer", role = "aut"),
+    person("Hans-Joachim", "Riesner", role = "aut"),
+    person("Michael", "Grunert", role = "aut"),
+    person("Gerhard", "Achatz", role = "aut"),
+    person("Bahram", "Biglari", role = "aut"),
+    person("Alexander", "Younsi", role = "aut")
+  )
 Description: Building blocks for the analysis of thoracic injuries in
     research and teaching, for blunt, penetrating and blast mechanisms.
     Provides quantitative chest computed tomography (CT) measures from
