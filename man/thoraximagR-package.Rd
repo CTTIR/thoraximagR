@@ -27,6 +27,7 @@ Authors:
   \item R. Heller \email{raban.heller@uni-ulm.de} (affiliation: Ulm University) [copyright holder]
   \item Andreas Bauer
   \item Hans-Joachim Riesner
+  \item Moritz Witzenhausen
   \item Michael Grunert
   \item Gerhard Achatz
   \item Bahram Biglari
