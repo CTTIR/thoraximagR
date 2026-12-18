@@ -95,7 +95,7 @@ disappear from the inventory. DICOMDIR is excluded.
 dicom_root <- system.file("extdata", "dicom", package = "thoraximagR")
 csv <- extract_dicom_metadata(dicom_root,
                               file.path(tempdir(), "dicom_metadata.csv"))
-#> ✔ DICOM metadata saved: /tmp/Rtmpe38EH8/dicom_metadata.csv
+#> ✔ DICOM metadata saved: /tmp/RtmptgCYO5/dicom_metadata.csv
 meta <- utils::read.csv(csv)
 meta[, c("pat_id", "session", "study_date", "modality")]
 #>   pat_id session study_date modality

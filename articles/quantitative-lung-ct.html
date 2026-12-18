@@ -95,11 +95,12 @@
 
     
     
-<p>CT measurements depend on the mask, the image grid and the
-denominator. This example uses the <strong>synthetic trauma
-phantom</strong>: its injury labels are known, and its results are
-reproducible without a model or a network connection. For real scans,
-inspect the segmentation before calculating measurements.</p>
+<p>Quantitative CT measurements depend on the mask, the image grid and
+the denominator used for analysis. This example uses the
+<strong>synthetic trauma phantom</strong>: its injury labels are known,
+and its results are reproducible without a model or a network
+connection. For real scans, inspect the segmentation before calculating
+measurements.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thx_example.html">thx_example</a></span><span class="op">(</span><span class="st">"chest_trauma"</span><span class="op">)</span></span>
 <span><span class="va">lungs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thx_example.html">thx_example</a></span><span class="op">(</span><span class="st">"chest_trauma"</span>, <span class="st">"lungs"</span><span class="op">)</span></span>
@@ -266,9 +267,10 @@ contusion would include pleural air and fluid in the numerator.</p>
 </table>
 <p>An omitted fracture table produces missing fracture measures, not
 zero. An explicitly supplied empty table records an observed absence of
-fractures. Combine one-row summaries with
-<code><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">dplyr::bind_rows()</a></code>; keep patient/scan IDs, the acquisition
-protocol, segmentation method and software version alongside them.</p>
+fractures. Combine the one-row summaries using
+<code><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">dplyr::bind_rows()</a></code>. Retain the patient/scan IDs,
+acquisition protocol, segmentation method and software version with the
+summaries.</p>
 </div>
 <div class="section level2">
 <h2 id="two-dimensional-radiographs">Two-dimensional radiographs<a class="anchor" aria-label="anchor" href="#two-dimensional-radiographs"></a>

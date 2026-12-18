@@ -7,9 +7,9 @@ library(thoraximagR)
 
 Rib fractures are the most common injury of the chest wall, and their
 number, distribution and displacement predict pneumonia, respiratory
-failure and the need for surgical stabilisation. `thoraximagR` works
-from a fracture table with one row per fracture site, the way a reader
-records them on CT.
+failure and the need for surgical stabilisation. `thoraximagR` uses a
+fracture table in which each fracture site identified by the reader on
+CT is recorded in a separate row.
 
 ## The fracture table
 
@@ -93,8 +93,9 @@ ribscore(fx)
 #> # ℹ 1 more variable: ribscore <int>
 ```
 
-For patient C the displacement of one fracture is unknown, but three
-displaced fractures are known already, so that criterion is met anyway.
+For patient C, displacement is unknown for one fracture. As three
+fractures are already known to be displaced, the criterion is met
+irrespective of the missing value.
 
 ## The rib chart
 

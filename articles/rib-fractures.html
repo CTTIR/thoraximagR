@@ -100,8 +100,8 @@
 <p>Rib fractures are the most common injury of the chest wall, and their
 number, distribution and displacement predict pneumonia, respiratory
 failure and the need for surgical stabilisation.
-<code>thoraximagR</code> works from a fracture table with one row per
-fracture site, the way a reader records them on CT.</p>
+<code>thoraximagR</code> uses a fracture table in which each fracture
+site identified by the reader on CT is recorded in a separate row.</p>
 <div class="section level2">
 <h2 id="the-fracture-table">The fracture table<a class="anchor" aria-label="anchor" href="#the-fracture-table"></a>
 </h2>
@@ -178,9 +178,9 @@ al. (2016) adds one point for each of six criteria:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> B      FALSE       FALSE     FALSE FALSE           FALSE     FALSE    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> C      TRUE        TRUE      TRUE  TRUE            FALSE     TRUE     </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: ribscore &lt;int&gt;</span></span></span></code></pre></div>
-<p>For patient C the displacement of one fracture is unknown, but three
-displaced fractures are known already, so that criterion is met
-anyway.</p>
+<p>For patient C, displacement is unknown for one fracture. As three
+fractures are already known to be displaced, the criterion is met
+irrespective of the missing value.</p>
 </div>
 <div class="section level2">
 <h2 id="the-rib-chart">The rib chart<a class="anchor" aria-label="anchor" href="#the-rib-chart"></a>

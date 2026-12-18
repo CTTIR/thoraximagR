@@ -98,11 +98,12 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/thoraximagR" class="external-link">thoraximagR</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
-<p>The scores of thoracic trauma research come from different sources:
-blood gases, ventilator settings, injury coding and vital signs. Every
-function here is vectorised, checks its input, and cites its definition
-in the help page. Values that are impossible (a negative PaO2, an SpO2
-written as a fraction) are refused rather than silently scored.</p>
+<p>The scores used in thoracic trauma research are derived from several
+sources: blood gases, ventilator settings, injury coding and vital
+signs. Every function here is vectorised, checks its input, and cites
+its definition in the help page. Values that are impossible (a negative
+PaO2, an SpO2 written as a fraction) are refused rather than silently
+scored.</p>
 <div class="section level2">
 <h2 id="oxygenation">Oxygenation<a class="anchor" aria-label="anchor" href="#oxygenation"></a>
 </h2>
@@ -167,9 +168,9 @@ radiographic pattern and air leak:</p>
 <div class="section level2">
 <h2 id="injury-severity-and-survival">Injury severity and survival<a class="anchor" aria-label="anchor" href="#injury-severity-and-survival"></a>
 </h2>
-<p>ISS and NISS take AIS severities (the digit after the point of an AIS
-code); the AIS dictionary itself is not part of the package. The Revised
-Trauma Score and TRISS add physiology and age:</p>
+<p>ISS and NISS are based on AIS severities (the digit following the
+point in an AIS code). The AIS dictionary itself is not included in the
+package. The Revised Trauma Score and TRISS add physiology and age:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"P1"</span>, <span class="st">"P2"</span>, <span class="st">"P3"</span><span class="op">)</span>,</span>
 <span>                  head_neck <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>, face <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, chest <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>,</span>

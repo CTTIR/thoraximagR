@@ -5,7 +5,7 @@
 library(thoraximagR)
 ```
 
-Masks become surfaces with
+Surfaces are derived from masks using
 [`injury_mesh()`](https://cttir.github.io/thoraximagR/reference/injury_mesh.md).
 Two methods are offered: the exact boundary of the labelled voxels
 (`"voxel"`, no dependency) and a smoothed isosurface (`"smooth"`,
@@ -87,8 +87,8 @@ view_3d(inj, context = lung_mesh, context_opacity = 0.12, max_triangles = 30000)
 ## Linked slices and surfaces offline
 
 [`view_thorax()`](https://cttir.github.io/thoraximagR/reference/view_thorax.md)
-packs the CT, the labels and the exact voxel surface into one
-self-contained widget: three linked planes with window controls and a
+combines the CT, labels and exact voxel surface in a self-contained
+widget comprising three linked planes with window controls and a
 rotatable surface. Nothing is uploaded; the page works offline.
 
 ``` r

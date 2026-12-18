@@ -1,6 +1,6 @@
 # Open data: measurements, checks and limits
 
-The audit includes **1,287 images from eight source archives**: 600
+The audit is based on **1,287 images from eight source archives**: 600
 effusion CTs, 102 anatomy CTs, 87 ChestPathCT5 CTs and 498 radiographs.
 Nibabel/NumPy and thoraximagR/RNifti read the images independently.
 Every eligible image is retained; exclusions and source anomalies are
@@ -43,8 +43,8 @@ with the CT. However, paired attenuation measurements require the same
 physical grid.
 
 In case `s1389`, 67 masks differ slightly from the CT affine; the
-package rejects them for paired CT analysis. The audit preserves this
-behaviour instead of silently replacing headers. Five of those masks are
+package rejects them for paired CT analysis. This behaviour is preserved
+in the audit. Headers are not silently replaced. Five of those masks are
 lung lobes, so **101 CTs have compatible grids**. Seven of those have no
 lung foreground, leaving **94 CTs with measurable lobar aeration**. A
 general anatomy scan need not cover the lungs; no lung percentage is

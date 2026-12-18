@@ -1,10 +1,10 @@
 # Quantitative lung CT: from a scan to a cohort
 
-CT measurements depend on the mask, the image grid and the denominator.
-This example uses the **synthetic trauma phantom**: its injury labels
-are known, and its results are reproducible without a model or a network
-connection. For real scans, inspect the segmentation before calculating
-measurements.
+Quantitative CT measurements depend on the mask, the image grid and the
+denominator used for analysis. This example uses the **synthetic trauma
+phantom**: its injury labels are known, and its results are reproducible
+without a model or a network connection. For real scans, inspect the
+segmentation before calculating measurements.
 
 ``` r
 
@@ -129,10 +129,10 @@ knitr::kable(t(report[, c("lung_ml", "normally_aerated_pct", "ptx_ml",
 
 An omitted fracture table produces missing fracture measures, not zero.
 An explicitly supplied empty table records an observed absence of
-fractures. Combine one-row summaries with
-[`dplyr::bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html);
-keep patient/scan IDs, the acquisition protocol, segmentation method and
-software version alongside them.
+fractures. Combine the one-row summaries using
+[`dplyr::bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html).
+Retain the patient/scan IDs, acquisition protocol, segmentation method
+and software version with the summaries.
 
 ## Two-dimensional radiographs
 

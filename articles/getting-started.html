@@ -98,10 +98,9 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/thoraximagR" class="external-link">thoraximagR</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
-<p>This vignette walks through one synthetic chest CT with several
-injuries and turns it into the numbers a thoracic trauma study reports.
-Everything runs in R; no external tool and no patient data is
-needed.</p>
+<p>The quantitative assessment of thoracic trauma is illustrated using a
+single synthetic chest CT with several injuries. Everything runs in R;
+no external tool and no patient data is needed.</p>
 <div class="section level2">
 <h2 id="the-phantom">The phantom<a class="anchor" aria-label="anchor" href="#the-phantom"></a>
 </h2>
@@ -224,8 +223,8 @@ Miller et al. (2001). With a contusion mask:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: grade_wagner &lt;ord&gt;, severe_miller &lt;lgl&gt;</span></span></span></code></pre></div>
 <p>The mask holds several classes, so the contusion label (3) is named;
 the grades apply to both lungs together.</p>
-<p>Without a mask, attenuation gives a crude surrogate. The HU range is
-a choice that must be reported, because it also counts atelectasis and
+<p>Without a mask, attenuation gives a crude surrogate. The selected HU
+range must be reported, as it also includes atelectasis and
 aspiration:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/contusion_percent.html">contusion_percent</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">lungs</span>, method <span class="op">=</span> <span class="st">"hu"</span>, hu_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">500</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
@@ -320,9 +319,9 @@ injury classification of Pizov et al. (1999):</p>
 <div class="section level2">
 <h2 id="injury-severity">Injury severity<a class="anchor" aria-label="anchor" href="#injury-severity"></a>
 </h2>
-<p>The Injury Severity Score takes the highest AIS severity per body
-region; the New Injury Severity Score the three most severe injuries
-anywhere:</p>
+<p>The Injury Severity Score uses the highest AIS severity in each body
+region. The New Injury Severity Score uses the three most severe
+injuries irrespective of body region:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>head_neck <span class="op">=</span> <span class="fl">0</span>, face <span class="op">=</span> <span class="fl">0</span>, chest <span class="op">=</span> <span class="fl">4</span>, abdomen <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                  extremities <span class="op">=</span> <span class="fl">3</span>, external <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
