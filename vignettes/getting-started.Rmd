@@ -17,9 +17,9 @@ library(thoraximagR)
 library(ggplot2)
 ```
 
-This vignette walks through one synthetic chest CT with several injuries
-and turns it into the numbers a thoracic trauma study reports. Everything
-runs in R; no external tool and no patient data is needed.
+The quantitative assessment of thoracic trauma is illustrated using a single
+synthetic chest CT with several injuries. Everything runs in R; no external
+tool and no patient data is needed.
 
 ## The phantom
 
@@ -115,9 +115,8 @@ contusion_percent(ct, lungs, mask, label = 3, by_label = TRUE)
 The mask holds several classes, so the contusion label (3) is named;
 the grades apply to both lungs together.
 
-Without a mask, attenuation gives a crude surrogate. The HU range is a
-choice that must be reported, because it also counts atelectasis and
-aspiration:
+Without a mask, attenuation gives a crude surrogate. The selected HU range
+must be reported, as it also includes atelectasis and aspiration:
 
 ```{r contusion-hu}
 contusion_percent(ct, lungs, method = "hu", hu_range = c(-500, 100))
@@ -176,8 +175,9 @@ blast_lung_severity(pf, infiltrates = c("localised", "diffuse", "bilateral_diffu
 
 ## Injury severity
 
-The Injury Severity Score takes the highest AIS severity per body region;
-the New Injury Severity Score the three most severe injuries anywhere:
+The Injury Severity Score uses the highest AIS severity in each body region.
+The New Injury Severity Score uses the three most severe injuries irrespective
+of body region:
 
 ```{r iss}
 pts <- data.frame(head_neck = 0, face = 0, chest = 4, abdomen = 2,

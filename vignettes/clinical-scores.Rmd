@@ -17,11 +17,11 @@ library(thoraximagR)
 library(ggplot2)
 ```
 
-The scores of thoracic trauma research come from different sources: blood
-gases, ventilator settings, injury coding and vital signs. Every function
-here is vectorised, checks its input, and cites its definition in the
-help page. Values that are impossible (a negative PaO2, an SpO2 written as
-a fraction) are refused rather than silently scored.
+The scores used in thoracic trauma research are derived from several sources:
+blood gases, ventilator settings, injury coding and vital signs. Every
+function here is vectorised, checks its input, and cites its definition in the
+help page. Values that are impossible (a negative PaO2, an SpO2 written as a
+fraction) are refused rather than silently scored.
 
 ## Oxygenation
 
@@ -79,9 +79,9 @@ blast_lung_severity(pf = c(250, 150, 150, 50),
 
 ## Injury severity and survival
 
-ISS and NISS take AIS severities (the digit after the point of an AIS code);
-the AIS dictionary itself is not part of the package. The Revised Trauma
-Score and TRISS add physiology and age:
+ISS and NISS are based on AIS severities (the digit following the point in an
+AIS code). The AIS dictionary itself is not included in the package. The
+Revised Trauma Score and TRISS add physiology and age:
 
 ```{r survival}
 pts <- data.frame(id = c("P1", "P2", "P3"),
