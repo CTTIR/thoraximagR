@@ -132,7 +132,7 @@ file.copy(system.file("extdata", "dicom", package = "thoraximagR"), work,
 mapping <- file.path(tempdir(), "secure", "id_mapping.csv")
 anonymize_dicom(file.path(work, "dicom"), mapping)
 #> ! This will modify DICOM files in-place. Ensure you have a backup!
-#> ✔ DICOM anonymisation complete. Mapping: /tmp/Rtmp3OWCc7/secure/id_mapping.csv
+#> ✔ DICOM anonymisation complete. Mapping: /tmp/Rtmp4mNPJf/secure/id_mapping.csv
 utils::read.csv(mapping)
 #>   original_id anon_id
 #> 1      THX001  THX001

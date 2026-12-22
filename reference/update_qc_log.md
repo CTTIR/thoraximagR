@@ -40,5 +40,5 @@ qc
 #> # A tibble: 1 × 7
 #>   pat_id session rater date       seg_type quality notes
 #>   <chr>  <chr>   <chr> <date>     <chr>    <chr>   <chr>
-#> 1 THX001 ses-01  RH    2026-12-21 manual   good    ""   
+#> 1 THX001 ses-01  RH    2026-12-22 manual   good    ""   
 ```

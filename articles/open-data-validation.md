@@ -1,5 +1,8 @@
 # Open data: measurements, checks and limits
 
+The Zenodo DOI `10.5281/zenodo.25522742` is reserved for `thoraximagR`
+and will resolve after publication.
+
 The audit is based on **1,287 images from eight source archives**: 600
 effusion CTs, 102 anatomy CTs, 87 ChestPathCT5 CTs and 498 radiographs.
 Nibabel/NumPy and thoraximagR/RNifti read the images independently.

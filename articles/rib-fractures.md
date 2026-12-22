@@ -1,5 +1,8 @@
 # Rib fractures: patterns, displacement and scores
 
+The Zenodo DOI `10.5281/zenodo.25522742` is reserved for `thoraximagR`
+and will resolve after publication.
+
 ``` r
 
 library(thoraximagR)

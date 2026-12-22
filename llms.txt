@@ -1,5 +1,8 @@
 # thoraximagR ![thoraximagR logo](reference/figures/logo-with-name.png)
 
+The Zenodo DOI `10.5281/zenodo.25522742` is reserved for `thoraximagR`
+and will resolve after publication.
+
 Building blocks for the analysis of thoracic injuries in research and
 teaching, whatever the mechanism: blunt, penetrating or blast. The
 package turns chest CT masks into the measures that thoracic trauma

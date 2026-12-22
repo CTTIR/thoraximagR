@@ -1,5 +1,8 @@
 # Quantitative lung CT: from a scan to a cohort
 
+The Zenodo DOI `10.5281/zenodo.25522742` is reserved for `thoraximagR`
+and will resolve after publication.
+
 Quantitative CT measurements depend on the mask, the image grid and the
 denominator used for analysis. This example uses the **synthetic trauma
 phantom**: its injury labels are known, and its results are reproducible
