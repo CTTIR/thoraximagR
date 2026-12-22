@@ -6,6 +6,7 @@ version: 0.2.0
 authors:
   - family-names: "Heller"
     given-names: "R."
+    orcid: https://orcid.org/0000-0001-8006-9742
     affiliation: "Ulm University"
 repository-code: "https://github.com/CTTIR/thoraximagR"
 url: "https://cttir.github.io/thoraximagR/"

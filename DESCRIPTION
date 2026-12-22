@@ -3,7 +3,7 @@ Title: Thoracic Injury Analysis: Chest CT Measures, Scores and Formulas
 Version: 0.2.0
 Authors@R: person("R.", "Heller", role = c("aut", "cre", "cph"),
                    email = "raban.heller@uni-ulm.de",
-      comment = c(affiliation = "Ulm University"))
+      comment = c(ORCID = "0000-0001-8006-9742", affiliation = "Ulm University"))
 Description: Building blocks for the analysis of thoracic injuries in
     research and teaching, for blunt, penetrating and blast mechanisms.
     Provides quantitative chest computed tomography (CT) measures from

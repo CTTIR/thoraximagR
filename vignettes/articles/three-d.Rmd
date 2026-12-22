@@ -1,6 +1,9 @@
 ---
 title: "3D and interactive figures"
+author: "R. Heller ([ORCID 0000-0001-8006-9742](https://orcid.org/0000-0001-8006-9742))"
 ---
+
+The Zenodo DOI `10.5281/zenodo.25522742` is reserved for `thoraximagR` and will resolve after publication.
 
 ```{r, include = FALSE}
 knitr::opts_knit$set(root.dir = normalizePath(".."))
